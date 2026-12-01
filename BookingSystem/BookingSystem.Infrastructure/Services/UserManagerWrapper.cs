@@ -17,7 +17,7 @@ namespace BookingSystem.Infrastructure.Services
             return _userManager.AddToRoleAsync(user, role);
         }
 
-        public Task<bool> CheckPasswordAsync(ApplicationUser user, string password)
+        public Task<bool> IsPasswordValidAsync(ApplicationUser user, string password)
         {
             return _userManager.CheckPasswordAsync(user, password);
         }

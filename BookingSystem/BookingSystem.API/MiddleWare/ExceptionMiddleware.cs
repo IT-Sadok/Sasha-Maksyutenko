@@ -1,39 +1,38 @@
 ﻿
-namespace BookingSystem.API.Middleware
+namespace BookingSystem.API.Middleware;
+
+public class ExceptionMiddleware
 {
-    public class ExceptionMiddleware
+    private readonly RequestDelegate _next;
+
+    public ExceptionMiddleware(RequestDelegate next)
     {
-        private readonly RequestDelegate _next;
+        _next = next;
+    }
 
-        public ExceptionMiddleware(RequestDelegate next)
+    public async Task InvokeAsync(HttpContext httpContext)
+    {
+        try
         {
-            _next = next;
+            await _next(httpContext);
         }
-
-        public async Task InvokeAsync(HttpContext httpContext)
+        catch (Application.Exceptions.UnauthorizedException ex)
         {
-            try
-            {
-                await _next(httpContext);
-            }
-            catch (Application.Exceptions.AuthenticationException ex)
-            {
-                httpContext.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                httpContext.Response.ContentType = "application/json";
-                await httpContext.Response.WriteAsJsonAsync(new { error = ex.Message });
-            }
-            catch (Application.Exceptions.ValidationException ex)
-            {
-                httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
-                httpContext.Response.ContentType = "application/json";
-                await httpContext.Response.WriteAsJsonAsync(new { errors = ex.Errors });
-            }
-            catch (Exception ex)
-            {
-                httpContext.Response.StatusCode=StatusCodes.Status500InternalServerError;
-                httpContext.Response.ContentType = "application/json";
-                await httpContext.Response.WriteAsJsonAsync(new { error = ex.Message });
-            }
+            httpContext.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            httpContext.Response.ContentType = "application/json";
+            await httpContext.Response.WriteAsJsonAsync(new { error = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+            httpContext.Response.ContentType = "application/json";
+            await httpContext.Response.WriteAsJsonAsync(new { errors = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            httpContext.Response.StatusCode=StatusCodes.Status500InternalServerError;
+            httpContext.Response.ContentType = "application/json";
+            await httpContext.Response.WriteAsJsonAsync(new { error = ex.Message });
         }
     }
 }

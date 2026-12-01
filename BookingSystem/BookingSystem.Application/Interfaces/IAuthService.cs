@@ -4,7 +4,7 @@ namespace BookingSystem.Application.Interfaces
 {
     public interface IAuthService
     {
-        Task<AuthResponseDTO> RegisterAsync(RegisterDTO registerDTO);
-        Task<AuthResponseDTO> LoginAsync(LoginDTO loginDTO);
+        Task<AuthResponse> RegisterAsync(RegisterDTO registerDTO);
+        Task<AuthResponse> LoginAsync(LoginRequest loginRequest);
     }
 }

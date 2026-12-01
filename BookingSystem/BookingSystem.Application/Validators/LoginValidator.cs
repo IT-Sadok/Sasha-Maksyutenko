@@ -4,7 +4,7 @@ using FluentValidation;
 
 namespace BookingSystem.Application.Validators
 {
-    public class LoginValidator: AbstractValidator<LoginDTO>
+    public class LoginValidator: AbstractValidator<LoginRequest>
     {
         private const int MaxEmailLength = 256;
         private const int MinPasswordLength = 8;

@@ -21,7 +21,7 @@ builder.Configuration.AddUserSecrets<Program>(optional: true);
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add(typeof(ValidationFilter<RegisterDTO>));
-    options.Filters.Add(typeof(ValidationFilter<LoginDTO>));
+    options.Filters.Add(typeof(ValidationFilter<LoginRequest>));
 });
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddDbContext<AppDbContext>(options =>

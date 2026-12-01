@@ -20,16 +20,16 @@ namespace BookingSystem.Infrastructure.Services
             _userManager = userManager;
             _jwtOptions = jwtOptions;
         }
-        public async Task<AuthResponseDTO> LoginAsync(LoginDTO loginDTO)
+        public async Task<AuthResponse> LoginAsync(LoginRequest loginRequest)
         {
-            var user = await _userManager.FindByEmailAsync(loginDTO.Email);
+            var user = await _userManager.FindByEmailAsync(loginRequest.Email);
             
-            if (user==null || !await _userManager.CheckPasswordAsync(user, loginDTO.Password)) throw new AuthenticationException("Invalid credentials");
+            if (user==null || !await _userManager.IsPasswordValidAsync(user, loginRequest.Password)) throw new UnauthorizedException("Invalid credentials");
             var roles = await _userManager.GetRolesAsync(user);
-            return new AuthResponseDTO(GenerateJwtToken(user, roles.First()), Guid.Parse(user.Id), roles.First());
+            return new AuthResponse(GenerateJwtToken(user, roles.First()), Guid.Parse(user.Id), roles.First());
         }
 
-        public async Task<AuthResponseDTO> RegisterAsync(RegisterDTO registerDTO)
+        public async Task<AuthResponse> RegisterAsync(RegisterDTO registerDTO)
         {
             var user = new ApplicationUser
             {
@@ -38,9 +38,9 @@ namespace BookingSystem.Infrastructure.Services
                 Email = registerDTO.Email
             };
             var result = await _userManager.CreateAsync(user, registerDTO.Password);
-            if (!result.Succeeded) throw new ValidationException(result.Errors.Select(e => e.Description));
+            if (!result.Succeeded) throw new ArgumentException(string.Join(" ,", result.Errors.Select(e=>e.Description)));
             await _userManager.AddToRoleAsync(user, registerDTO.Role);
-            return new AuthResponseDTO(GenerateJwtToken(user,registerDTO.Role), Guid.Parse(user.Id), registerDTO.Role);
+            return new AuthResponse(GenerateJwtToken(user,registerDTO.Role), Guid.Parse(user.Id), registerDTO.Role);
         }
 
         private string GenerateJwtToken(ApplicationUser user,string role)

@@ -58,11 +58,11 @@ namespace BookingSystem.Tests
         public async Task LoginAsync_Should_ReturnAuthResponse_When_CredentialsAreValid()
         {
             // Arrange
-            var user = new LoginDTO("test@example.com", "Password123!");
+            var user = new LoginRequest("test@example.com", "Password123!");
             var appUser = new ApplicationUser { Id = Guid.NewGuid().ToString(), Email = "test@example.com"};
             _userManagerMock.Setup(x => x.FindByEmailAsync(user.Email)).ReturnsAsync(appUser);
-            _ = _userManagerMock.Setup(x => x.CheckPasswordAsync(null, user.Password)).ReturnsAsync(false);
-            _userManagerMock.Setup(x => x.CheckPasswordAsync(appUser, user.Password)).ReturnsAsync(true);
+            _ = _userManagerMock.Setup(x => x.IsPasswordValidAsync(null, user.Password)).ReturnsAsync(false);
+            _userManagerMock.Setup(x => x.IsPasswordValidAsync(appUser, user.Password)).ReturnsAsync(true);
             _userManagerMock.Setup(x => x.GetRolesAsync(appUser)).ReturnsAsync(new List<string> { Roles.Client });
             // Act
             var result = await _authService.LoginAsync(user);
@@ -75,7 +75,7 @@ namespace BookingSystem.Tests
         public async Task LoginAsync_Should_ThrowException_When_UserNotFound()
         {
             // Arrange
-            var user = new LoginDTO("nonexistent@example.com", "Password123!");
+            var user = new LoginRequest("nonexistent@example.com", "Password123!");
             _userManagerMock.Setup(x => x.FindByEmailAsync(user.Email)).ReturnsAsync(null as ApplicationUser);
 
             // Act & Assert
@@ -86,10 +86,10 @@ namespace BookingSystem.Tests
         public async Task LoginAsync_Should_ThrowException_When_PasswordIsInvalid()
         {
             // Arrange
-            var user = new LoginDTO("test@example.com", "WrongPassword123!");
+            var user = new LoginRequest("test@example.com", "WrongPassword123!");
             var appUser = new ApplicationUser { Id = Guid.NewGuid().ToString(), Email = "test@example.com"};
             _userManagerMock.Setup(x => x.FindByEmailAsync(user.Email)).ReturnsAsync(appUser);
-            _userManagerMock.Setup(x => x.CheckPasswordAsync(appUser, user.Password)).ReturnsAsync(false);
+            _userManagerMock.Setup(x => x.IsPasswordValidAsync(appUser, user.Password)).ReturnsAsync(false);
 
             // Act & Assert
             await Should.ThrowAsync<Exception>(async () => await _authService.LoginAsync(user));

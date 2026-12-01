@@ -23,9 +23,9 @@ namespace BookingSystem.API.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginDTO loginDTO)
+        public async Task<IActionResult> Login([FromBody] LoginRequest loginRequest)
         {
-            var result = await _authService.LoginAsync(loginDTO);
+            var result = await _authService.LoginAsync(loginRequest);
             return Ok(result);
         }
     }
