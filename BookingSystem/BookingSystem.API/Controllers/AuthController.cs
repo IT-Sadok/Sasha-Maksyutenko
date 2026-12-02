@@ -16,9 +16,9 @@ namespace BookingSystem.API.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterDTO registerDTO)
+        public async Task<IActionResult> Register([FromBody] RegisterRequest registerRequest)
         {
-            var result = await _authService.RegisterAsync(registerDTO);
+            var result = await _authService.RegisterAsync(registerRequest);
             return Ok(result);
         }
 

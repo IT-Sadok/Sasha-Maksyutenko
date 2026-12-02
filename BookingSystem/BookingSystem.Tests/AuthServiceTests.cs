@@ -35,7 +35,7 @@ namespace BookingSystem.Tests
             _userManagerMock.Setup(x => x.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>()))
      .Callback<ApplicationUser, string>((user, _) => user.Id = Guid.NewGuid().ToString())
      .ReturnsAsync(IdentityResult.Success);
-            var dto = new RegisterDTO("Test", "test@example.com", "Password123!", Roles.Client);
+            var dto = new RegisterRequest("Test", "test@example.com", "Password123!", Roles.Client);
             // Act
             var result = await _authService.RegisterAsync(dto);
             // Assert
@@ -49,7 +49,7 @@ namespace BookingSystem.Tests
             // Arrange
             _userManagerMock.Setup(x => x.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>()))
                 .ReturnsAsync(IdentityResult.Failed(new IdentityError { Description = "Email already exists" }));
-            var dto = new RegisterDTO("Test", "test@example.com", "Password123!", Roles.Client);
+            var dto = new RegisterRequest("Test", "test@example.com", "Password123!", Roles.Client);
             // Act & Assert
             await Should.ThrowAsync<Exception>(async () => await _authService.RegisterAsync(dto));
         }

@@ -29,18 +29,18 @@ namespace BookingSystem.Infrastructure.Services
             return new AuthResponse(GenerateJwtToken(user, roles.First()), Guid.Parse(user.Id), roles.First());
         }
 
-        public async Task<AuthResponse> RegisterAsync(RegisterDTO registerDTO)
+        public async Task<AuthResponse> RegisterAsync(RegisterRequest registerRequest)
         {
             var user = new ApplicationUser
             {
-                Name = registerDTO.Name,
-                UserName = registerDTO.Email,
-                Email = registerDTO.Email
+                Name = registerRequest.Name,
+                UserName = registerRequest.Email,
+                Email = registerRequest.Email
             };
-            var result = await _userManager.CreateAsync(user, registerDTO.Password);
+            var result = await _userManager.CreateAsync(user, registerRequest.Password);
             if (!result.Succeeded) throw new ArgumentException(string.Join(" ,", result.Errors.Select(e=>e.Description)));
-            await _userManager.AddToRoleAsync(user, registerDTO.Role);
-            return new AuthResponse(GenerateJwtToken(user,registerDTO.Role), Guid.Parse(user.Id), registerDTO.Role);
+            await _userManager.AddToRoleAsync(user, registerRequest.Role);
+            return new AuthResponse(GenerateJwtToken(user,registerRequest.Role), Guid.Parse(user.Id), registerRequest.Role);
         }
 
         private string GenerateJwtToken(ApplicationUser user,string role)
