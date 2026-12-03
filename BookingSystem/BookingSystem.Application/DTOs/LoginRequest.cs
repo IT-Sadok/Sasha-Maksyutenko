@@ -1,5 +1,3 @@
-﻿namespace BookingSystem.Application.DTOs
+﻿namespace BookingSystem.Application.DTOs;
 
-{
-    public record LoginRequest(string Email, string Password);
-}
+public record LoginRequest(string Email, string Password);
