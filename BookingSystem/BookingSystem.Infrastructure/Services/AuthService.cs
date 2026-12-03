@@ -20,16 +20,16 @@ namespace BookingSystem.Infrastructure.Services
             _userManager = userManager;
             _jwtOptions = jwtOptions;
         }
-        public async Task<AuthResponse> LoginAsync(LoginRequest loginRequest)
+        public async Task<AuthResponse> LoginAsync(LoginRequest loginRequest, CancellationToken cancellationToken)
         {
-            var user = await _userManager.FindByEmailAsync(loginRequest.Email);
+            var user = await _userManager.FindByEmailAsync(loginRequest.Email,cancellationToken);
             
-            if (user==null || !await _userManager.IsPasswordValidAsync(user, loginRequest.Password)) throw new UnauthorizedException("Invalid credentials");
-            var roles = await _userManager.GetRolesAsync(user);
+            if (user==null || !await _userManager.IsPasswordValidAsync(user, loginRequest.Password, cancellationToken)) throw new UnauthorizedException("Invalid credentials");
+            var roles = await _userManager.GetRolesAsync(user, cancellationToken);
             return new AuthResponse(GenerateJwtToken(user, roles.First()), Guid.Parse(user.Id), roles.First());
         }
 
-        public async Task<AuthResponse> RegisterAsync(RegisterRequest registerRequest)
+        public async Task<AuthResponse> RegisterAsync(RegisterRequest registerRequest, CancellationToken cancellationToken)
         {
             var user = new ApplicationUser
             {
@@ -37,9 +37,9 @@ namespace BookingSystem.Infrastructure.Services
                 UserName = registerRequest.Email,
                 Email = registerRequest.Email
             };
-            var result = await _userManager.CreateAsync(user, registerRequest.Password);
+            var result = await _userManager.CreateAsync(user, registerRequest.Password,cancellationToken);
             if (!result.Succeeded) throw new ArgumentException(string.Join(" ,", result.Errors.Select(e=>e.Description)));
-            await _userManager.AddToRoleAsync(user, registerRequest.Role);
+            await _userManager.AddToRoleAsync(user, registerRequest.Role,cancellationToken);
             return new AuthResponse(GenerateJwtToken(user,registerRequest.Role), Guid.Parse(user.Id), registerRequest.Role);
         }
 

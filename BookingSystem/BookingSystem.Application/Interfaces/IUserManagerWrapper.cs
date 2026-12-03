@@ -6,10 +6,10 @@ namespace BookingSystem.Application.Interfaces
 {
     public interface IUserManagerWrapper
     {
-        Task<ApplicationUser?> FindByEmailAsync(string email);
-        Task<bool> IsPasswordValidAsync(ApplicationUser user, string password);
-        Task<IdentityResult> CreateAsync(ApplicationUser user, string password);
-        Task<IdentityResult> AddToRoleAsync(ApplicationUser user, string role);
-        Task<IList<string>> GetRolesAsync(ApplicationUser user);
+        Task<ApplicationUser?> FindByEmailAsync(string email, CancellationToken cancellationToken);
+        Task<bool> IsPasswordValidAsync(ApplicationUser user, string password, CancellationToken cancellationToken);
+        Task<IdentityResult> CreateAsync(ApplicationUser user, string password, CancellationToken cancellationToken);
+        Task<IdentityResult> AddToRoleAsync(ApplicationUser user, string role, CancellationToken cancellationToken);
+        Task<IList<string>> GetRolesAsync(ApplicationUser user, CancellationToken cancellationToken);
     }
 }

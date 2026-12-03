@@ -16,16 +16,16 @@ namespace BookingSystem.API.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterRequest registerRequest)
+        public async Task<IActionResult> Register([FromBody] RegisterRequest registerRequest, CancellationToken cancellationToken)
         {
-            var result = await _authService.RegisterAsync(registerRequest);
+            var result = await _authService.RegisterAsync(registerRequest,cancellationToken);
             return Ok(result);
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequest loginRequest)
+        public async Task<IActionResult> Login([FromBody] LoginRequest loginRequest, CancellationToken cancellationToken)
         {
-            var result = await _authService.LoginAsync(loginRequest);
+            var result = await _authService.LoginAsync(loginRequest, cancellationToken);
             return Ok(result);
         }
     }

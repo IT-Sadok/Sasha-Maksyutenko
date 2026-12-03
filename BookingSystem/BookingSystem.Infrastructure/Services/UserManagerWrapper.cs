@@ -12,27 +12,27 @@ namespace BookingSystem.Infrastructure.Services
         {
             _userManager = userManager;
         }
-        public Task<IdentityResult> AddToRoleAsync(ApplicationUser user, string role)
+        public Task<IdentityResult> AddToRoleAsync(ApplicationUser user, string role, CancellationToken cancellationToken)
         {
             return _userManager.AddToRoleAsync(user, role);
         }
 
-        public Task<bool> IsPasswordValidAsync(ApplicationUser user, string password)
+        public Task<bool> IsPasswordValidAsync(ApplicationUser user, string password, CancellationToken cancellationToken   )
         {
             return _userManager.CheckPasswordAsync(user, password);
         }
 
-        public Task<IdentityResult> CreateAsync(ApplicationUser user, string password)
+        public Task<IdentityResult> CreateAsync(ApplicationUser user, string password, CancellationToken cancellationToken)
         {
             return _userManager.CreateAsync(user, password);
         }
 
-        public Task<ApplicationUser?> FindByEmailAsync(string email)
+        public Task<ApplicationUser?> FindByEmailAsync(string email, CancellationToken cancellationToken)
         {
             return _userManager.FindByEmailAsync(email);
         }
 
-        public Task<IList<string>> GetRolesAsync(ApplicationUser user)
+        public Task<IList<string>> GetRolesAsync(ApplicationUser user, CancellationToken cancellationToken)
         {
             return _userManager.GetRolesAsync(user);
         }
