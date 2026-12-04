@@ -15,17 +15,16 @@ namespace BookingSystem.Tests
     public class AuthServiceTests
     {
         private readonly Mock<IUserManagerWrapper> _userManagerMock;
-        private readonly IOptions<JwtOptions> _jwtOptions;
+        private readonly Mock<IJwtTokenGenerator> _tokenGeneratorMock;
         private readonly AuthService _authService;
         public AuthServiceTests()
         {
             _userManagerMock = new Mock<IUserManagerWrapper>();
-            _jwtOptions = Options.Create(new JwtOptions
-            {
-                Secret = "ThisIsASecretKeyForJwtTokenGeneration",
-                ExpirationHours = 24
-            });
-            _authService = new AuthService(_userManagerMock.Object, _jwtOptions);
+            _tokenGeneratorMock = new Mock<IJwtTokenGenerator>();
+            _tokenGeneratorMock
+                .Setup(x => x.GenerateToken(It.IsAny<ApplicationUser>(), It.IsAny<string>()))
+                .Returns("test-token");
+            _authService = new AuthService(_userManagerMock.Object, _tokenGeneratorMock.Object);
         }
 
         [Fact]
