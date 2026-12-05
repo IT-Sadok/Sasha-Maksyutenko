@@ -38,19 +38,22 @@ namespace BookingSystem.Tests
             // Act
             var result = await _authService.RegisterAsync(dto, CancellationToken.None);
             // Assert
-            result.ShouldNotBeNull();
-            result.JwtToken.ShouldNotBeEmpty();
+            result.IsSuccess.ShouldBeTrue();
+            result.Value.ShouldNotBeNull();
+            result.Value.JwtToken.ShouldNotBeEmpty();
         }
 
         [Fact]
-        public async Task RegisterAsync_Should_ThrowException_When_UserCreationFails()
+        public async Task RegisterAsync_Should_ReturnFailure_When_UserCreationFails()
         {
             // Arrange
             _userManagerMock.Setup(x => x.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>(),It.IsAny<CancellationToken>()))
                 .ReturnsAsync(IdentityResult.Failed(new IdentityError { Description = "Email already exists" }));
             var dto = new RegisterRequest("Test", "test@example.com", "Password123!", Roles.Client);
             // Act & Assert
-            await Should.ThrowAsync<Exception>(async () => await _authService.RegisterAsync(dto,CancellationToken.None));
+            var result = await _authService.RegisterAsync(dto, CancellationToken.None);
+            result.IsSuccess.ShouldBeFalse();
+            result.Error.ShouldNotBeNullOrEmpty();
         }
 
         [Fact]
@@ -66,23 +69,27 @@ namespace BookingSystem.Tests
             // Act
             var result = await _authService.LoginAsync(user,CancellationToken.None);
             // Assert
-            result.ShouldNotBeNull();
-            result.JwtToken.ShouldNotBeEmpty();
+            result.IsSuccess.ShouldBeTrue();
+            result.Value.ShouldNotBeNull();
+            result.Value.JwtToken.ShouldNotBeEmpty();
         }
 
         [Fact]
-        public async Task LoginAsync_Should_ThrowException_When_UserNotFound()
+        public async Task LoginAsync_Should_ReturnFailure_When_UserNotFound()
         {
             // Arrange
             var user = new LoginRequest("nonexistent@example.com", "Password123!");
             _userManagerMock.Setup(x => x.FindByEmailAsync(user.Email, CancellationToken.None)).ReturnsAsync(null as ApplicationUser);
 
             // Act & Assert
-            await Should.ThrowAsync<Exception>(async () => await _authService.LoginAsync(user, CancellationToken.None));
+            var result = await _authService.LoginAsync(user, CancellationToken.None);
+            result.IsSuccess.ShouldBeFalse();
+            result.Error.ShouldNotBeNullOrEmpty();
+
         }
 
         [Fact]
-        public async Task LoginAsync_Should_ThrowException_When_PasswordIsInvalid()
+        public async Task LoginAsync_Should_ReturnFailure_When_PasswordIsInvalid()
         {
             // Arrange
             var user = new LoginRequest("test@example.com", "WrongPassword123!");
@@ -91,7 +98,10 @@ namespace BookingSystem.Tests
             _userManagerMock.Setup(x => x.IsPasswordValidAsync(appUser, user.Password, CancellationToken.None)).ReturnsAsync(false);
 
             // Act & Assert
-            await Should.ThrowAsync<Exception>(async () => await _authService.LoginAsync(user, CancellationToken.None));
+            var result = await _authService.LoginAsync(user, CancellationToken.None);
+            result.IsSuccess.ShouldBeFalse();
+            result.Error.ShouldNotBeNullOrEmpty();
+
         }
     }
 }

@@ -1,9 +1,10 @@
-﻿using BookingSystem.Application.DTOs;
+﻿using BookingSystem.Application.Common;
+using BookingSystem.Application.DTOs;
 
 namespace BookingSystem.Application.Interfaces;
 
 public interface IAuthService
 {
-    Task<AuthResponse> RegisterAsync(RegisterRequest registerRequest, CancellationToken cancellationToken);
-    Task<AuthResponse> LoginAsync(LoginRequest loginRequest, CancellationToken cancellationToken);
+    Task<Result<AuthResponse>> RegisterAsync(RegisterRequest registerRequest, CancellationToken cancellationToken);
+    Task<Result<AuthResponse>> LoginAsync(LoginRequest loginRequest, CancellationToken cancellationToken);
 }
