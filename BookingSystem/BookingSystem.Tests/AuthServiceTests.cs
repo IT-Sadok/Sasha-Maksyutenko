@@ -1,10 +1,12 @@
 ﻿
 using BookingSystem.Application.DTOs;
-using BookingSystem.Domain.Enums;
-using BookingSystem.Infrastructure.Data;
+using BookingSystem.Application.Interfaces;
+using BookingSystem.Application.Options;
+using BookingSystem.Domain.Constants;
+using BookingSystem.Domain.Entities;
 using BookingSystem.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Moq;
 using Shouldly;
 
@@ -12,103 +14,94 @@ namespace BookingSystem.Tests
 {
     public class AuthServiceTests
     {
-        private readonly Mock<UserManager<ApplicationUser>> _userManagerMock;
-        private readonly Mock<IConfiguration> _configurationMock;
+        private readonly Mock<IUserManagerWrapper> _userManagerMock;
+        private readonly Mock<IJwtTokenGenerator> _tokenGeneratorMock;
         private readonly AuthService _authService;
         public AuthServiceTests()
         {
-            var store=new Mock<IUserStore<ApplicationUser>>();
-            _userManagerMock = new Mock<UserManager<ApplicationUser>>(store.Object, null, null, null, null, null, null, null, null);
-            _configurationMock = new Mock<IConfiguration>();
-            _authService = new AuthService(_userManagerMock.Object, _configurationMock.Object);
-           
-            _configurationMock.Setup(x => x["Jwt:Secret"]).Returns("ThisIsASecretKeyForJwtTokenGeneration");
+            _userManagerMock = new Mock<IUserManagerWrapper>();
+            _tokenGeneratorMock = new Mock<IJwtTokenGenerator>();
+            _tokenGeneratorMock
+                .Setup(x => x.GenerateToken(It.IsAny<ApplicationUser>(), It.IsAny<string>()))
+                .Returns("test-token");
+            _authService = new AuthService(_userManagerMock.Object, _tokenGeneratorMock.Object);
         }
 
         [Fact]
-        public async Task RegisterAsync_WhenUserCreatedSuccessfully_ReturnsAuthResponse()
+        public async Task RegisterAsync_Should_ReturnAuthResponse_When_UserCreatedSuccessfully()
         {
             // Arrange
-            _userManagerMock.Setup(x => x.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>()))
-     .Callback<ApplicationUser, string>((user, _) => user.Id = Guid.NewGuid().ToString())
+            _userManagerMock.Setup(x => x.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>(),It.IsAny<CancellationToken>()))
+     .Callback<ApplicationUser, string, CancellationToken>((user, _, _) => user.Id = Guid.NewGuid().ToString())
      .ReturnsAsync(IdentityResult.Success);
-            var dto = new RegisterDTO
-            {
-                Name="Test",
-                Email = "test@example.com",
-                Password = "Password123!",
-                Role=Role.Client
-            };
+            var dto = new RegisterRequest("Test", "test@example.com", "Password123!", Roles.Client);
             // Act
-            var result = await _authService.RegisterAsync(dto);
+            var result = await _authService.RegisterAsync(dto, CancellationToken.None);
             // Assert
-            result.ShouldNotBeNull();
-            result.JwtToken.ShouldNotBeEmpty();
+            result.IsSuccess.ShouldBeTrue();
+            result.Value.ShouldNotBeNull();
+            result.Value.JwtToken.ShouldNotBeEmpty();
         }
 
         [Fact]
-        public async Task RegisterAsync_WhenUserCreationFails_ThrowsException()
+        public async Task RegisterAsync_Should_ReturnFailure_When_UserCreationFails()
         {
             // Arrange
-            _userManagerMock.Setup(x => x.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>()))
+            _userManagerMock.Setup(x => x.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>(),It.IsAny<CancellationToken>()))
                 .ReturnsAsync(IdentityResult.Failed(new IdentityError { Description = "Email already exists" }));
-            var dto = new RegisterDTO
-            {
-                Name = "Test",
-                Email = "test@example.com",
-                Password = "Password123!",
-                Role = Role.Client
-            };
+            var dto = new RegisterRequest("Test", "test@example.com", "Password123!", Roles.Client);
             // Act & Assert
-            await Should.ThrowAsync<Exception>(async () => await _authService.RegisterAsync(dto));
+            var result = await _authService.RegisterAsync(dto, CancellationToken.None);
+            result.IsSuccess.ShouldBeFalse();
+            result.Error.ShouldNotBeNullOrEmpty();
         }
 
         [Fact]
-        public async Task LoginAsync_WhenCredentialsAreValid_ReturnsAuthResponse()
+        public async Task LoginAsync_Should_ReturnAuthResponse_When_CredentialsAreValid()
         {
             // Arrange
-            var user = new LoginDTO { Email = "test@example.com", Password = "Password123!" };
-            var appUser = new ApplicationUser { Id = Guid.NewGuid().ToString(), Email = "test@example.com", Role = Role.Client };
-            _userManagerMock.Setup(x => x.FindByEmailAsync(user.Email)).ReturnsAsync(appUser);
-            _ = _userManagerMock.Setup(x => x.CheckPasswordAsync(null, user.Password)).ReturnsAsync(false);
-            _userManagerMock.Setup(x => x.CheckPasswordAsync(appUser, user.Password)).ReturnsAsync(true);
+            var user = new LoginRequest("test@example.com", "Password123!");
+            var appUser = new ApplicationUser { Id = Guid.NewGuid().ToString(), Email = "test@example.com"};
+            _userManagerMock.Setup(x => x.FindByEmailAsync(user.Email,CancellationToken.None)).ReturnsAsync(appUser);
+            _ = _userManagerMock.Setup(x => x.IsPasswordValidAsync(null, user.Password,CancellationToken.None)).ReturnsAsync(false);
+            _userManagerMock.Setup(x => x.IsPasswordValidAsync(appUser, user.Password, CancellationToken.None)).ReturnsAsync(true);
+            _userManagerMock.Setup(x => x.GetRolesAsync(appUser, CancellationToken.None)).ReturnsAsync(new List<string> { Roles.Client });
             // Act
-            var result = await _authService.LoginAsync(user);
+            var result = await _authService.LoginAsync(user,CancellationToken.None);
             // Assert
-            result.ShouldNotBeNull();
-            result.JwtToken.ShouldNotBeEmpty();
+            result.IsSuccess.ShouldBeTrue();
+            result.Value.ShouldNotBeNull();
+            result.Value.JwtToken.ShouldNotBeEmpty();
         }
 
         [Fact]
-        public async Task LoginAsync_WhenUserNotFound_ThrowsException()
+        public async Task LoginAsync_Should_ReturnFailure_When_UserNotFound()
         {
             // Arrange
-            var user = new LoginDTO
-            {
-                Email = "nonexistent@example.com",
-                Password = "Password123!"
-            };
-            _userManagerMock.Setup(x => x.FindByEmailAsync(user.Email)).ReturnsAsync(null as ApplicationUser);
+            var user = new LoginRequest("nonexistent@example.com", "Password123!");
+            _userManagerMock.Setup(x => x.FindByEmailAsync(user.Email, CancellationToken.None)).ReturnsAsync(null as ApplicationUser);
 
             // Act & Assert
-            await Should.ThrowAsync<Exception>(async () => await _authService.LoginAsync(user));
+            var result = await _authService.LoginAsync(user, CancellationToken.None);
+            result.IsSuccess.ShouldBeFalse();
+            result.Error.ShouldNotBeNullOrEmpty();
+
         }
 
         [Fact]
-        public async Task LoginAsync_WhenPasswordIsInvalid_ThrowsException()
+        public async Task LoginAsync_Should_ReturnFailure_When_PasswordIsInvalid()
         {
             // Arrange
-            var user = new LoginDTO
-            {
-                Email = "test@example.com",
-                Password = "WrongPassword123!"
-            };
-            var appUser = new ApplicationUser { Id = Guid.NewGuid().ToString(), Email = "test@example.com", Role = Role.Client };
-            _userManagerMock.Setup(x => x.FindByEmailAsync(user.Email)).ReturnsAsync(appUser);
-            _userManagerMock.Setup(x => x.CheckPasswordAsync(appUser, user.Password)).ReturnsAsync(false);
+            var user = new LoginRequest("test@example.com", "WrongPassword123!");
+            var appUser = new ApplicationUser { Id = Guid.NewGuid().ToString(), Email = "test@example.com"};
+            _userManagerMock.Setup(x => x.FindByEmailAsync(user.Email, CancellationToken.None)).ReturnsAsync(appUser);
+            _userManagerMock.Setup(x => x.IsPasswordValidAsync(appUser, user.Password, CancellationToken.None)).ReturnsAsync(false);
 
             // Act & Assert
-            await Should.ThrowAsync<Exception>(async () => await _authService.LoginAsync(user));
+            var result = await _authService.LoginAsync(user, CancellationToken.None);
+            result.IsSuccess.ShouldBeFalse();
+            result.Error.ShouldNotBeNullOrEmpty();
+
         }
     }
 }
