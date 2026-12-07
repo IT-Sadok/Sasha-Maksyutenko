@@ -19,13 +19,23 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Register([FromBody] RegisterRequest registerRequest, CancellationToken cancellationToken)
     {
         var result = await _authService.RegisterAsync(registerRequest,cancellationToken);
-        return Ok(result);
+        if (!result.IsSuccess)
+        {
+            return BadRequest(new { error = result.Error });
+        }
+
+        return Ok(result.Value);
     }
 
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest loginRequest, CancellationToken cancellationToken)
     {
         var result = await _authService.LoginAsync(loginRequest, cancellationToken);
-        return Ok(result);
+        if (!result.IsSuccess)
+        {
+            return Unauthorized(new { error = result.Error });
+        }
+
+        return Ok(result.Value);
     }
 }
