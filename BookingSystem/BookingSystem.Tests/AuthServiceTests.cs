@@ -14,12 +14,12 @@ namespace BookingSystem.Tests
 {
     public class AuthServiceTests
     {
-        private readonly Mock<IUserManagerWrapper> _userManagerMock;
+        private readonly Mock<IUserService> _userManagerMock;
         private readonly Mock<IJwtTokenGenerator> _tokenGeneratorMock;
         private readonly AuthService _authService;
         public AuthServiceTests()
         {
-            _userManagerMock = new Mock<IUserManagerWrapper>();
+            _userManagerMock = new Mock<IUserService>();
             _tokenGeneratorMock = new Mock<IJwtTokenGenerator>();
             _tokenGeneratorMock
                 .Setup(x => x.GenerateToken(It.IsAny<ApplicationUser>(), It.IsAny<string>()))

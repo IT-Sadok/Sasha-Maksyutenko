@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.Identity;
 
 namespace BookingSystem.Infrastructure.Services;
 
-public class UserManagerWrapper : IUserManagerWrapper
+public class UserService : IUserService
 {
     private readonly UserManager<ApplicationUser> _userManager;
-    public UserManagerWrapper(UserManager<ApplicationUser>userManager)
+    public UserService(UserManager<ApplicationUser>userManager)
     {
         _userManager = userManager;
     }

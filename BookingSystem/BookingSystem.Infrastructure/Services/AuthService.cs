@@ -6,9 +6,9 @@ namespace BookingSystem.Infrastructure.Services;
 
 public class AuthService : IAuthService
 {
-    private readonly IUserManagerWrapper _userManager;
+    private readonly IUserService _userManager;
     private readonly IJwtTokenGenerator _tokenGenerator;
-    public AuthService(IUserManagerWrapper userManager, IJwtTokenGenerator tokenGenerator)
+    public AuthService(IUserService userManager, IJwtTokenGenerator tokenGenerator)
     {
         _userManager = userManager;
         _tokenGenerator = tokenGenerator;

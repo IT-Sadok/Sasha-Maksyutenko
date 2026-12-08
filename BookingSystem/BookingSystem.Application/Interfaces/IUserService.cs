@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace BookingSystem.Application.Interfaces;
 
-public interface IUserManagerWrapper
+public interface IUserService
 {
     Task<ApplicationUser?> FindByEmailAsync(string email, CancellationToken cancellationToken);
     Task<bool> IsPasswordValidAsync(ApplicationUser user, string password, CancellationToken cancellationToken);
