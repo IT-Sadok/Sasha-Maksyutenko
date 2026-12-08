@@ -29,7 +29,7 @@ public class JwtTokenGenerator : IJwtTokenGenerator
         var token = new JwtSecurityToken(
             issuer: _jwtOptions.Value.Issuer,
             audience: _jwtOptions.Value.Audience,
-            expires: DateTime.UtcNow.AddHours(_jwtOptions.Value.ExpirationHours),
+            expires: DateTime.UtcNow.AddSeconds(_jwtOptions.Value.ExpirationInSeconds),
             claims: claims,
             signingCredentials: creds
         );
