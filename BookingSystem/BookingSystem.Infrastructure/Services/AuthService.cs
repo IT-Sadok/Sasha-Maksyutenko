@@ -1,69 +1,40 @@
 ﻿using BookingSystem.Application.DTOs;
 using BookingSystem.Application.Interfaces;
-using BookingSystem.Infrastructure.Data;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
+using BookingSystem.Domain.Entities;
+using BookingSystem.Application.Common;
+namespace BookingSystem.Infrastructure.Services;
 
-namespace BookingSystem.Infrastructure.Services
+public class AuthService : IAuthService
 {
-    public class AuthService : IAuthService
+    private readonly IUserService _userManager;
+    private readonly IJwtTokenGenerator _tokenGenerator;
+    public AuthService(IUserService userManager, IJwtTokenGenerator tokenGenerator)
     {
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IConfiguration _configuration;
-        public AuthService(UserManager<ApplicationUser> userManager,IConfiguration configuration)
+        _userManager = userManager;
+        _tokenGenerator = tokenGenerator;
+    }
+    public async Task<Result<AuthResponse>> LoginAsync(LoginRequest loginRequest, CancellationToken cancellationToken)
+    {
+        var user = await _userManager.FindByEmailAsync(loginRequest.Email,cancellationToken);
+
+        if (user == null || !await _userManager.IsPasswordValidAsync(user, loginRequest.Password, cancellationToken))
+            return Result<AuthResponse>.Failure("Invalid credentials");
+        var roles = await _userManager.GetRolesAsync(user, cancellationToken);
+        return Result<AuthResponse>.Success(new AuthResponse(_tokenGenerator.GenerateToken(user, roles.First()), Guid.Parse(user.Id), roles.First()));
+    }
+
+    public async Task<Result<AuthResponse>> RegisterAsync(RegisterRequest registerRequest, CancellationToken cancellationToken)
+    {
+        var user = new ApplicationUser
         {
-            _userManager = userManager;
-            _configuration = configuration;
-        }
-        public async Task<AuthResponseDTO> LoginAsync(LoginDTO loginDTO)
-        {
-            var user = await _userManager.FindByEmailAsync(loginDTO.Email);
-           if(user==null || !await _userManager.CheckPasswordAsync(user, loginDTO.Password)) throw new Exception("Invalid credentials");
-            return new AuthResponseDTO
-            {
-                JwtToken = GenerateJwtToken(user),
-                UserId = Guid.Parse(user.Id),
-                Role = user.Role,
-            };
-        }
-        public async Task<AuthResponseDTO> RegisterAsync(RegisterDTO registerDTO)
-        {
-            var user = new ApplicationUser
-            {
-                Name = registerDTO.Name,
-                UserName = registerDTO.Name,
-                Email = registerDTO.Email,
-                Role = registerDTO.Role
-            };
-            var result = await _userManager.CreateAsync(user, registerDTO.Password);
-            if(!result.Succeeded) throw new Exception(string.Join(",",result.Errors.Select(e => e.Description)));
-            return new AuthResponseDTO
-            {
-                JwtToken = GenerateJwtToken(user),
-                UserId = Guid.Parse(user.Id),
-                Role = user.Role,
-            };
-        }
-        private string GenerateJwtToken(ApplicationUser user)
-        {
-            var claims = new[]
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.Id),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role.ToString())
-            };
-            var key=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Secret"]!));
-            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-            var token =new JwtSecurityToken(
-                expires:DateTime.UtcNow.AddHours(24),
-                claims: claims,
-                signingCredentials: creds
-            );
-            return new JwtSecurityTokenHandler().WriteToken(token);
-        }
+            Name = registerRequest.Name,
+            UserName = registerRequest.Email,
+            Email = registerRequest.Email
+        };
+        var result = await _userManager.CreateAsync(user, registerRequest.Password,cancellationToken);
+        if (!result.Succeeded)
+            return Result<AuthResponse>.Failure(string.Join(", ", result.Errors.Select(e => e.Description)));
+        await _userManager.AddToRoleAsync(user, registerRequest.Role, cancellationToken);
+        return Result<AuthResponse>.Success(new AuthResponse(_tokenGenerator.GenerateToken(user, registerRequest.Role), Guid.Parse(user.Id), registerRequest.Role));
     }
 }

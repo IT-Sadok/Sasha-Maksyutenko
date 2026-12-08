@@ -3,7 +3,7 @@ using BookingSystem.Application.DTOs;
 
 namespace BookingSystem.Application.Validators
 {
-    public class RegisterValidator:AbstractValidator<RegisterDTO>
+    public class RegisterValidator:AbstractValidator<RegisterRequest>
     {
         private const int MinPasswordLength = 8;
         private const int MaxPasswordLength = 100;
