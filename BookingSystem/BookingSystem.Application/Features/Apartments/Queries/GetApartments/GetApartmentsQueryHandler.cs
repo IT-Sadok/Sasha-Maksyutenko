@@ -1,0 +1,27 @@
+﻿using BookingSystem.Application.DTOs;
+using BookingSystem.Application.Interfaces;
+using MediatR;
+
+namespace BookingSystem.Application.Features.Apartments.Queries.GetApartments;
+
+public class GetApartmentsQueryHandler : IRequestHandler<GetApartmentsQuery, IEnumerable<ApartmentDto>>
+{
+    private readonly IApartmentRepository _apartmentRepository;
+    public GetApartmentsQueryHandler(IApartmentRepository apartmentRepository)
+    {
+        _apartmentRepository = apartmentRepository;
+    }
+    public async Task<IEnumerable<ApartmentDto>> Handle(GetApartmentsQuery request, CancellationToken cancellationToken)
+    {
+        var apartments = await _apartmentRepository.GetAll();
+        return apartments.Select(apartment => new ApartmentDto
+        {
+            Id = apartment.Id,
+            Name = apartment.Name,
+            IsAvailable = apartment.IsAvailable,
+            Price = apartment.Price,
+            NumberOfRooms = apartment.NumberOfRooms,
+            HostId = apartment.HostId,
+        });
+    }
+}
