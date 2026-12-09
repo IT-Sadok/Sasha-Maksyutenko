@@ -1,5 +1,7 @@
 ﻿using BookingSystem.Application.DTOs;
-using BookingSystem.Application.Interfaces;
+using BookingSystem.Application.Features.Bookings.Commands.CreateBooking;
+using BookingSystem.Application.Features.Bookings.Queries.GetMyBookings;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -10,15 +12,15 @@ namespace BookingSystem.API.Controllers
     [ApiController]
     public class BookingsController : ControllerBase
     {
-        private readonly IBookingService _bookingService;
-        public BookingsController(IBookingService bookingService)
+        private readonly IMediator _mediator;
+        public BookingsController(IMediator mediator)
         {
-            _bookingService = bookingService;
+            _mediator = mediator;
         }
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> CreateBooking([FromBody] CreateBookingDTO bookingDTO)
+        public async Task<IActionResult> CreateBooking([FromBody] CreateBookingDTO bookingDTO, CancellationToken cancellationToken)
         {
             try
             {
@@ -28,7 +30,9 @@ namespace BookingSystem.API.Controllers
                     return Unauthorized();
                 }
 
-                var result = await _bookingService.CreateBookingAsync(bookingDTO, userId);
+                var result = await _mediator.Send(
+                    new CreateBookingCommand(bookingDTO.ApartmentId, bookingDTO.StartDate, bookingDTO.EndDate, userId),
+                    cancellationToken);
                 return Ok(result);
             }
             catch (Exception ex)
@@ -38,7 +42,7 @@ namespace BookingSystem.API.Controllers
         }
         [HttpGet("my")]
         [Authorize]
-        public async Task<IActionResult> GetMyBookings()
+        public async Task<IActionResult> GetMyBookings(CancellationToken cancellationToken)
         {
             try
             {
@@ -48,7 +52,7 @@ namespace BookingSystem.API.Controllers
                     return Unauthorized();
                 }
 
-                var result = await _bookingService.GetBookingsByUserIdAsync(userId);
+                var result = await _mediator.Send(new GetMyBookingsQuery(userId), cancellationToken);
                 return Ok(result);
             }
             catch (Exception ex)

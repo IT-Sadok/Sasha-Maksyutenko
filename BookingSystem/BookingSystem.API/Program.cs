@@ -2,6 +2,7 @@ using BookingSystem.API.Extensions;
 using BookingSystem.API.Filters;
 using BookingSystem.API.Middleware;
 using BookingSystem.Application.DTOs;
+using BookingSystem.Application.Features.Auth.Commands.Register;
 using BookingSystem.Application.Interfaces;
 using BookingSystem.Application.Options;
 using BookingSystem.Application.Validators;
@@ -29,7 +30,6 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 });
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>();
-builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddSwaggerGen(options =>
@@ -50,13 +50,13 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterValidator>();
-builder.Services.AddScoped<IApartmentService, ApartmentService>();
-builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IApartmentRepository, ApartmentRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.AddMediatR(cfg =>
+    cfg.RegisterServicesFromAssembly(typeof(RegisterCommand).Assembly));
 var app = builder.Build();
 
 app.UseSwagger();
