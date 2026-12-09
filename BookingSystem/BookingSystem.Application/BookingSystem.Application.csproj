@@ -5,7 +5,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Apartments\Queries\GetAvailableApartments\" />
     <Folder Include="Services\" />
   </ItemGroup>
 
