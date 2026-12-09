@@ -3,8 +3,8 @@ using BookingSystem.Application.DTOs;
 using BookingSystem.Application.Interfaces;
 using MediatR;
 
-namespace BookingSystem.Application.Features.Auth.Commands.Login
-{
+namespace BookingSystem.Application.Features.Auth.Commands.Login;
+
     public class LoginCommandHandler : IRequestHandler<LoginCommand, Result<AuthResponse>>
     {
         private readonly IUserService _userService;
@@ -25,4 +25,3 @@ namespace BookingSystem.Application.Features.Auth.Commands.Login
             return Result<AuthResponse>.Success(new AuthResponse(_jwtTokenGenerator.GenerateToken(user, roles.First()), Guid.Parse(user.Id), roles.First()));
         }
     }
-}

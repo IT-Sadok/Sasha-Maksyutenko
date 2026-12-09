@@ -3,8 +3,8 @@ using BookingSystem.Application.Interfaces;
 using BookingSystem.Domain.Entities;
 using MediatR;
 
-namespace BookingSystem.Application.Features.Apartments.Commands.CreateApartment
-{
+namespace BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
+
     public class CreateApartmentCommandHandler : IRequestHandler<CreateApartmentCommand, ApartmentDto>
     {
         private readonly IApartmentRepository _apartmentRepository;
@@ -33,4 +33,3 @@ namespace BookingSystem.Application.Features.Apartments.Commands.CreateApartment
             };
         }
     }
-}

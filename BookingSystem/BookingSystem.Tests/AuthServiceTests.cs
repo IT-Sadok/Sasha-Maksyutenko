@@ -9,8 +9,8 @@ using Microsoft.AspNetCore.Identity;
 using Moq;
 using Shouldly;
 
-namespace BookingSystem.Tests
-{
+namespace BookingSystem.Tests;
+
     public class AuthServiceTests
     {
         private readonly Mock<IUserService> _userManagerMock;
@@ -105,4 +105,3 @@ namespace BookingSystem.Tests
 
         }
     }
-}

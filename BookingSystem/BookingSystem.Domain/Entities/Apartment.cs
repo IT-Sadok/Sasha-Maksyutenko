@@ -1,7 +1,7 @@
 ﻿
 
-namespace BookingSystem.Domain.Entities
-{
+namespace BookingSystem.Domain.Entities;
+
     public class Apartment
     {
         public Guid Id { get; set; }
@@ -12,4 +12,3 @@ namespace BookingSystem.Domain.Entities
         public int NumberOfRooms { get; set; }
 
     }
-}

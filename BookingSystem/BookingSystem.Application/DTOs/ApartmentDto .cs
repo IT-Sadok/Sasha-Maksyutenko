@@ -1,6 +1,6 @@
 ﻿
-namespace BookingSystem.Application.DTOs
-{
+namespace BookingSystem.Application.DTOs;
+
     public class ApartmentDto
     {
         public Guid Id { get; set; }
@@ -11,4 +11,3 @@ namespace BookingSystem.Application.DTOs
         public int NumberOfRooms { get; set; }
 
     }
-}

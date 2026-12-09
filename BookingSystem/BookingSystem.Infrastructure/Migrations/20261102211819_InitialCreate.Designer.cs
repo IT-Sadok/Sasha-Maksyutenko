@@ -9,8 +9,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace BookingSystem.Infrastructure.Migrations
-{
+namespace BookingSystem.Infrastructure.Migrations;
+
     [DbContext(typeof(AppDbContext))]
     [Migration("20261102211819_InitialCreate")]
     partial class InitialCreate
@@ -281,4 +281,3 @@ namespace BookingSystem.Infrastructure.Migrations
 #pragma warning restore 612, 618
         }
     }
-}

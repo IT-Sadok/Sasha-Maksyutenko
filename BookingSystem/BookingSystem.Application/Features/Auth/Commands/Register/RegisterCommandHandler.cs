@@ -4,8 +4,8 @@ using BookingSystem.Application.Interfaces;
 using BookingSystem.Domain.Entities;
 using MediatR;
 
-namespace BookingSystem.Application.Features.Auth.Commands.Register
-{
+namespace BookingSystem.Application.Features.Auth.Commands.Register;
+
     public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<AuthResponse>>
     {
         private readonly IUserService _userService;
@@ -30,4 +30,3 @@ namespace BookingSystem.Application.Features.Auth.Commands.Register
             return Result<AuthResponse>.Success(new AuthResponse(_jwtTokenGenerator.GenerateToken(user, request.Role), Guid.Parse(user.Id), request.Role));
         }
     }
-}

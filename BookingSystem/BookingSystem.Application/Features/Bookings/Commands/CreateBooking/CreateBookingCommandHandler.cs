@@ -3,8 +3,8 @@ using BookingSystem.Application.Interfaces;
 using BookingSystem.Domain.Entities;
 using MediatR;
 
-namespace BookingSystem.Application.Features.Bookings.Commands.CreateBooking
-{
+namespace BookingSystem.Application.Features.Bookings.Commands.CreateBooking;
+
     public class CreateBookingCommandHandler : IRequestHandler<CreateBookingCommand, BookingDTO>
     {
         private readonly IBookingRepository _bookingRepository;
@@ -49,4 +49,3 @@ namespace BookingSystem.Application.Features.Bookings.Commands.CreateBooking
             };
         }
     }
-}

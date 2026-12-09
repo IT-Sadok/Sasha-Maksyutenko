@@ -3,8 +3,8 @@ using BookingSystem.Application.DTOs;
 using BookingSystem.Application.Interfaces;
 using MediatR;
 
-namespace BookingSystem.Application.Features.Apartments.Queries.GetApartmentById
-{
+namespace BookingSystem.Application.Features.Apartments.Queries.GetApartmentById;
+
     public class GetApartmentByIdQueryHandler : IRequestHandler<GetApartmentByIdQuery, ApartmentDto?>
     {
         private readonly IApartmentRepository _apartmentRepository;
@@ -27,4 +27,3 @@ namespace BookingSystem.Application.Features.Apartments.Queries.GetApartmentById
             };
         }
     }
-}

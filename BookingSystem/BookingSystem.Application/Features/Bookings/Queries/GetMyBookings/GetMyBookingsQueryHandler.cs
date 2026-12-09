@@ -2,8 +2,8 @@
 using BookingSystem.Application.Interfaces;
 using MediatR;
 
-namespace BookingSystem.Application.Features.Bookings.Queries.GetMyBookings
-{
+namespace BookingSystem.Application.Features.Bookings.Queries.GetMyBookings;
+
     public class GetMyBookingsQueryHandler : IRequestHandler<GetMyBookingsQuery, IEnumerable<BookingDTO>>
     {
         private readonly IBookingRepository _bookingRepository;
@@ -26,4 +26,3 @@ namespace BookingSystem.Application.Features.Bookings.Queries.GetMyBookings
             });
         }
     }
-}

@@ -4,8 +4,8 @@ using BookingSystem.Domain.Entities;
 using BookingSystem.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace BookingSystem.Infrastructure.Repositories
-{
+namespace BookingSystem.Infrastructure.Repositories;
+
     public class ApartmentRepository : IApartmentRepository
     {
         private readonly AppDbContext _context;
@@ -39,4 +39,3 @@ namespace BookingSystem.Infrastructure.Repositories
                 .ToListAsync();
         }
     }
-}

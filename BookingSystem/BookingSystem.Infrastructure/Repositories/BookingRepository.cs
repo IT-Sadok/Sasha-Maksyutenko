@@ -4,8 +4,8 @@ using BookingSystem.Domain.Entities;
 using BookingSystem.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace BookingSystem.Infrastructure.Repositories
-{
+namespace BookingSystem.Infrastructure.Repositories;
+
     public class BookingRepository : IBookingRepository
     {
         private readonly AppDbContext _context;
@@ -35,4 +35,3 @@ namespace BookingSystem.Infrastructure.Repositories
             return !await _context.Bookings.AnyAsync(b =>b.ApartmentId == apartmentId && b.StartDate < endDate && b.EndDate > startDate);
         }
     }
-}

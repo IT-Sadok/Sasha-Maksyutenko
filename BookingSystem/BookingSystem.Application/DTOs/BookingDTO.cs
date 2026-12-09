@@ -1,6 +1,6 @@
 ﻿
-namespace BookingSystem.Application.DTOs
-{
+namespace BookingSystem.Application.DTOs;
+
     public class BookingDTO
     {
         public Guid Id { get; set; }
@@ -11,4 +11,3 @@ namespace BookingSystem.Application.DTOs
         public decimal TotalPrice { get; set; }
         public string ApartmentName { get; set; } = null!;
     }
-}

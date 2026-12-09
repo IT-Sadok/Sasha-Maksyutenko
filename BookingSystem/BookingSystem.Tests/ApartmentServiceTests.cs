@@ -8,8 +8,8 @@ using BookingSystem.Domain.Entities;
 using Moq;
 using Shouldly;
 
-namespace BookingSystem.Tests
-{
+namespace BookingSystem.Tests;
+
     public class ApartmentServiceTests
     {
         private readonly Mock<IApartmentRepository> _apartmentRepositoryMock;
@@ -97,4 +97,3 @@ namespace BookingSystem.Tests
             result.Name.ShouldBe("New Apartment");
         }
     }
-}

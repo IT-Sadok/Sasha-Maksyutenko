@@ -8,8 +8,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace BookingSystem.Infrastructure.Migrations
-{
+namespace BookingSystem.Infrastructure.Migrations;
+
     [DbContext(typeof(AppDbContext))]
     partial class AppDbContextModelSnapshot : ModelSnapshot
     {
@@ -333,4 +333,3 @@ namespace BookingSystem.Infrastructure.Migrations
 #pragma warning restore 612, 618
         }
     }
-}

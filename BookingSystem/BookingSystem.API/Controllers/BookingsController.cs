@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace BookingSystem.API.Controllers
-{
+namespace BookingSystem.API.Controllers;
+
     [Route("api/[controller]")]
     [ApiController]
     public class BookingsController : ControllerBase
@@ -61,4 +61,3 @@ namespace BookingSystem.API.Controllers
             }
         }
     }
-}

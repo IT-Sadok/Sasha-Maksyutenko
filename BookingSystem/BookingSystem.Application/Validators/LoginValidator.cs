@@ -2,8 +2,8 @@
 using BookingSystem.Application.DTOs;
 using FluentValidation;
 
-namespace BookingSystem.Application.Validators
-{
+namespace BookingSystem.Application.Validators;
+
     public class LoginValidator: AbstractValidator<LoginRequest>
     {
         private const int MaxEmailLength = 256;
@@ -21,4 +21,3 @@ namespace BookingSystem.Application.Validators
                 .MaximumLength(MaxPasswordLength).WithMessage($"Password must not exceed {MaxPasswordLength} characters.");
         }
     }
-}

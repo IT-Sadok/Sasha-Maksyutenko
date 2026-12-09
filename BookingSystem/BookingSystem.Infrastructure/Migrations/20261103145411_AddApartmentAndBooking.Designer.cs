@@ -9,8 +9,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace BookingSystem.Infrastructure.Migrations
-{
+namespace BookingSystem.Infrastructure.Migrations;
+
     [DbContext(typeof(AppDbContext))]
     [Migration("20261103145411_AddApartmentAndBooking")]
     partial class AddApartmentAndBooking
@@ -336,4 +336,3 @@ namespace BookingSystem.Infrastructure.Migrations
 #pragma warning restore 612, 618
         }
     }
-}
