@@ -1,7 +1,6 @@
+using BookingSystem.API.Endpoints;
 using BookingSystem.API.Extensions;
-using BookingSystem.API.Filters;
 using BookingSystem.API.Middleware;
-using BookingSystem.Application.DTOs;
 using BookingSystem.Application.Features.Auth.Commands.Register;
 using BookingSystem.Application.Interfaces;
 using BookingSystem.Application.Options;
@@ -17,12 +16,6 @@ using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddUserSecrets<Program>(optional: true);
-
-builder.Services.AddControllers(options =>
-{
-    options.Filters.Add(typeof(ValidationFilter<RegisterRequest>));
-    options.Filters.Add(typeof(ValidationFilter<LoginRequest>));
-});
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
@@ -65,6 +58,8 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapControllers();
+app.MapAuthEndpoints(); 
+app.MapApartmentsEndpoints(); 
+app.MapBookingsEndpoints();
 await app.SeedRolesAsync();
 app.Run();
