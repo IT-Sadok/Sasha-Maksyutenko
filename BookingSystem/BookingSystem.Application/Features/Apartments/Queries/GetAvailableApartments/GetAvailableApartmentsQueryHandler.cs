@@ -15,7 +15,7 @@ public class GetAvailableApartmentsQueryHandler : IRequestHandler<GetAvailableAp
     }
     public async Task<IEnumerable<ApartmentDto>> Handle(GetAvailableApartmentsQuery request, CancellationToken cancellationToken)
     {
-        var apartments = await _apartmentRepository.GetAvailableApartments(request.Start, request.End);
+        var apartments = await _apartmentRepository.GetAvailableApartmentsAsync(request.Start, request.End);
         return apartments.Select(apartment => new ApartmentDto
         {
             Id = apartment.Id,

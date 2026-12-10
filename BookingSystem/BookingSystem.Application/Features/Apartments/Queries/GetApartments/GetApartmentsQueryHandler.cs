@@ -13,7 +13,7 @@ public class GetApartmentsQueryHandler : IRequestHandler<GetApartmentsQuery, IEn
     }
     public async Task<IEnumerable<ApartmentDto>> Handle(GetApartmentsQuery request, CancellationToken cancellationToken)
     {
-        var apartments = await _apartmentRepository.GetAll();
+        var apartments = await _apartmentRepository.GetAllAsync();
         return apartments.Select(apartment => new ApartmentDto
         {
             Id = apartment.Id,
