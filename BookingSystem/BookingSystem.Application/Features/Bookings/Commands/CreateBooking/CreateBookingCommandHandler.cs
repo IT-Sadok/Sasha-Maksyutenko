@@ -9,13 +9,16 @@ public class CreateBookingCommandHandler : IRequestHandler<CreateBookingCommand,
 {
     private readonly IBookingRepository _bookingRepository;
     private readonly IApartmentRepository _apartmentRepository;
-    public CreateBookingCommandHandler(IBookingRepository bookingRepository, IApartmentRepository apartmentRepository)
+    private readonly IUserContextService _userContextService;
+    public CreateBookingCommandHandler(IBookingRepository bookingRepository, IApartmentRepository apartmentRepository, IUserContextService userContextService)
     {
         _bookingRepository = bookingRepository;
         _apartmentRepository = apartmentRepository;
+        _userContextService = userContextService;
     }
     public async Task<BookingDTO> Handle(CreateBookingCommand request, CancellationToken cancellationToken)
     {
+        var userContext = _userContextService.GetUserContext();
         var isAvailable = await _bookingRepository.IsBookingAvailableAsync(
            request.ApartmentId,
            request.StartDate,
@@ -30,7 +33,7 @@ public class CreateBookingCommandHandler : IRequestHandler<CreateBookingCommand,
         var totalPrice = (request.EndDate - request.StartDate).Days * apartment.Price;
         var booking = await _bookingRepository.CreateBookingAsync(new Booking
         {
-            UserId = request.UserId,
+            UserId = userContext.UserId,
             ApartmentId = request.ApartmentId,
             StartDate = request.StartDate,
             EndDate = request.EndDate,

@@ -3,5 +3,5 @@ using MediatR;
 
 namespace BookingSystem.Application.Features.Bookings.Queries.GetMyBookings;
 
-public record GetMyBookingsQuery(string UserId)
+public record GetMyBookingsQuery()
     : IRequest<IEnumerable<BookingDTO>>;

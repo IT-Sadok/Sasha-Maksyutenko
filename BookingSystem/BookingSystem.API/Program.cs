@@ -1,6 +1,7 @@
 using BookingSystem.API.Endpoints;
 using BookingSystem.API.Extensions;
 using BookingSystem.API.Middleware;
+using BookingSystem.API.Services;
 using BookingSystem.Application.Features.Auth.Commands.Register;
 using BookingSystem.Application.Interfaces;
 using BookingSystem.Application.Options;
@@ -46,10 +47,12 @@ builder.Services.AddValidatorsFromAssemblyContaining<RegisterValidator>();
 builder.Services.AddScoped<IApartmentRepository, ApartmentRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IUserContextService, UserContextService>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddMediatR(cfg =>
     cfg.RegisterServicesFromAssembly(typeof(RegisterCommand).Assembly));
+builder.Services.AddHttpContextAccessor();
 var app = builder.Build();
 
 app.UseSwagger();

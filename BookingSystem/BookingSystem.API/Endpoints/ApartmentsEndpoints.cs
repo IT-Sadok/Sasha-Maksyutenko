@@ -4,7 +4,6 @@ using BookingSystem.Application.Features.Apartments.Queries.GetApartmentById;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartments;
 using BookingSystem.Application.Features.Apartments.Queries.GetAvailableApartments;
 using MediatR;
-using System.Security.Claims;
 
 namespace BookingSystem.API.Endpoints;
 
@@ -14,11 +13,10 @@ public static class ApartmentsEndpoints
     {
         var group = app.MapGroup("api/apartments");
 
-        group.MapPost("/", async (ApartmentDto apartmentDto,IMediator mediator, ClaimsPrincipal user, CancellationToken cancellationToken) =>
+        group.MapPost("/", async (ApartmentDto apartmentDto,IMediator mediator, CancellationToken cancellationToken) =>
         {
-            var hostId = user.FindFirstValue(ClaimTypes.NameIdentifier);
             var result = await mediator.Send(
-                new CreateApartmentCommand(apartmentDto.Name, apartmentDto.Price, apartmentDto.NumberOfRooms, apartmentDto.IsAvailable, hostId!),
+                new CreateApartmentCommand(apartmentDto.Name, apartmentDto.Price, apartmentDto.NumberOfRooms, apartmentDto.IsAvailable),
                 cancellationToken);
             return Results.Ok(result);
         }).RequireAuthorization();

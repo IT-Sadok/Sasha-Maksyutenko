@@ -12,19 +12,17 @@ public static class BookingsEndpoints
     {
         var group = app.MapGroup("api/bookings").RequireAuthorization();
 
-        group.MapPost("/", async (CreateBookingDTO bookingDTO, IMediator mediator, ClaimsPrincipal user, CancellationToken cancellationToken) =>
+        group.MapPost("/", async (CreateBookingDTO bookingDTO, IMediator mediator, CancellationToken cancellationToken) =>
         {
-            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
             var result = await mediator.Send(
-                new CreateBookingCommand(bookingDTO.ApartmentId, bookingDTO.StartDate, bookingDTO.EndDate, userId!),
+                new CreateBookingCommand(bookingDTO.ApartmentId, bookingDTO.StartDate, bookingDTO.EndDate),
                 cancellationToken);
             return Results.Ok(result);
         });
 
-        group.MapGet("/my", async (IMediator mediator, ClaimsPrincipal user, CancellationToken cancellationToken) =>
+        group.MapGet("/", async (IMediator mediator, CancellationToken cancellationToken) =>
         {
-            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
-            var result = await mediator.Send(new GetMyBookingsQuery(userId!), cancellationToken);
+            var result = await mediator.Send(new GetMyBookingsQuery(), cancellationToken);
             return Results.Ok(result);
         });
 
