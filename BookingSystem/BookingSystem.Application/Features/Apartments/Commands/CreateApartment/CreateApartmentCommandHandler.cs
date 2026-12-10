@@ -5,19 +5,13 @@ using MediatR;
 
 namespace BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
 
-public class CreateApartmentCommandHandler : IRequestHandler<CreateApartmentCommand, ApartmentModel>
+public class CreateApartmentCommandHandler(IApartmentRepository apartmentRepository, IUserContextService userContextService)
+    : IRequestHandler<CreateApartmentCommand, ApartmentModel>
 {
-    private readonly IApartmentRepository _apartmentRepository;
-    private readonly IUserContextService _userContextService;
-    public CreateApartmentCommandHandler(IApartmentRepository apartmentRepository, IUserContextService userContextService)
-    {
-        _apartmentRepository = apartmentRepository;
-        _userContextService = userContextService;
-    }
     public async Task<ApartmentModel> Handle(CreateApartmentCommand request, CancellationToken cancellationToken)
     {
-        var userContext = _userContextService.GetUserContext();
-        var apartment = await _apartmentRepository.AddApartmentAsync(new Apartment
+        var userContext = userContextService.GetUserContext();
+        var apartment = await apartmentRepository.AddApartmentAsync(new Apartment
         {
             Name = request.Name,
             Price = request.Price,

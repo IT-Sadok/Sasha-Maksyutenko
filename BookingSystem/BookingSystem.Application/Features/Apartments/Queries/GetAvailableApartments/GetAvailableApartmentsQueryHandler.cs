@@ -6,16 +6,12 @@ using MediatR;
 
 namespace BookingSystem.Application.Features.Apartments.Queries.GetAvailableApartments;
 
-public class GetAvailableApartmentsQueryHandler : IRequestHandler<GetAvailableApartmentsQuery, IEnumerable<ApartmentModel>>
+public class GetAvailableApartmentsQueryHandler(IApartmentRepository apartmentRepository)
+    : IRequestHandler<GetAvailableApartmentsQuery, IEnumerable<ApartmentModel>>
 {
-    private readonly IApartmentRepository _apartmentRepository;
-    public GetAvailableApartmentsQueryHandler(IApartmentRepository apartmentRepository)
-    {
-        _apartmentRepository = apartmentRepository;
-    }
     public async Task<IEnumerable<ApartmentModel>> Handle(GetAvailableApartmentsQuery request, CancellationToken cancellationToken)
     {
-        var apartments = await _apartmentRepository.GetAvailableApartmentsAsync(request.Start, request.End);
+        var apartments = await apartmentRepository.GetAvailableApartmentsAsync(request.Start, request.End);
         return apartments.Select(apartment => new ApartmentModel
         {
             Id = apartment.Id,

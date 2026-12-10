@@ -4,16 +4,11 @@ using System.Security.Claims;
 
 namespace BookingSystem.API.Services;
 
-public class UserContextService:IUserContextService
+public class UserContextService(IHttpContextAccessor httpContextAccessor) : IUserContextService
 {
-    private readonly IHttpContextAccessor _httpContextAccessor;
-    public UserContextService(IHttpContextAccessor httpContextAccessor)
-    {
-        _httpContextAccessor = httpContextAccessor;
-    }
     public UserContext GetUserContext()
     {
-        var userId = _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier)
+        var userId = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier)
         ?? throw new UnauthorizedAccessException();
         return new UserContext { UserId = userId };
     }

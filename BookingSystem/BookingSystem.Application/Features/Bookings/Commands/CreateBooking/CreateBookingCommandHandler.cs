@@ -5,21 +5,15 @@ using MediatR;
 
 namespace BookingSystem.Application.Features.Bookings.Commands.CreateBooking;
 
-public class CreateBookingCommandHandler : IRequestHandler<CreateBookingCommand, BookingModel>
+public class CreateBookingCommandHandler(
+    IBookingRepository bookingRepository,
+    IApartmentRepository apartmentRepository,
+    IUserContextService userContextService) : IRequestHandler<CreateBookingCommand, BookingModel>
 {
-    private readonly IBookingRepository _bookingRepository;
-    private readonly IApartmentRepository _apartmentRepository;
-    private readonly IUserContextService _userContextService;
-    public CreateBookingCommandHandler(IBookingRepository bookingRepository, IApartmentRepository apartmentRepository, IUserContextService userContextService)
-    {
-        _bookingRepository = bookingRepository;
-        _apartmentRepository = apartmentRepository;
-        _userContextService = userContextService;
-    }
     public async Task<BookingModel> Handle(CreateBookingCommand request, CancellationToken cancellationToken)
     {
-        var userContext = _userContextService.GetUserContext();
-        var isAvailable = await _bookingRepository.IsBookingAvailableAsync(
+        var userContext = userContextService.GetUserContext();
+        var isAvailable = await bookingRepository.IsBookingAvailableAsync(
            request.ApartmentId,
            request.StartDate,
            request.EndDate);
@@ -28,10 +22,10 @@ public class CreateBookingCommandHandler : IRequestHandler<CreateBookingCommand,
             throw new Exception("The apartment is not available for the selected dates.");
         }
 
-        var apartment = await _apartmentRepository.GetApartmentByIdAsync(request.ApartmentId)
+        var apartment = await apartmentRepository.GetApartmentByIdAsync(request.ApartmentId)
             ?? throw new Exception("The apartment was not found.");
         var totalPrice = (request.EndDate - request.StartDate).Days * apartment.Price;
-        var booking = await _bookingRepository.CreateBookingAsync(new Booking
+        var booking = await bookingRepository.CreateBookingAsync(new Booking
         {
             UserId = userContext.UserId,
             ApartmentId = request.ApartmentId,
