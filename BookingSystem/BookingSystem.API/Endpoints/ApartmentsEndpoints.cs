@@ -23,9 +23,16 @@ public static class ApartmentsEndpoints
             return Results.Ok(result);
         }).RequireAuthorization();
 
-        group.MapGet("/", async (IMediator mediator, CancellationToken cancellationToken) =>
+        group.MapGet("/", async (DateTime? start, DateTime? end, IMediator mediator, CancellationToken cancellationToken) =>
         {
-            var apartments = await mediator.Send(new GetApartmentsQuery(), cancellationToken);
+            if (start.HasValue != end.HasValue)
+            {
+                return Results.BadRequest("Both start and end must be provided together.");
+            }
+
+            var apartments = start.HasValue
+                ? await mediator.Send(new GetAvailableApartmentsQuery(start.Value, end!.Value), cancellationToken)
+                : await mediator.Send(new GetApartmentsQuery(), cancellationToken);
             return Results.Ok(apartments);
         });
 
@@ -37,12 +44,6 @@ public static class ApartmentsEndpoints
                 return Results.NotFound();
             }
             return Results.Ok(apartment);
-        });
-
-        group.MapGet("/available", async (DateTime start, DateTime end, IMediator mediator, CancellationToken cancellationToken) =>
-        {
-            var apartments = await mediator.Send(new GetAvailableApartmentsQuery(start, end), cancellationToken);
-            return Results.Ok(apartments);
         });
 
         return app;
