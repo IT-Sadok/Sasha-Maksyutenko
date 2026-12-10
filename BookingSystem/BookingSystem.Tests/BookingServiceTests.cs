@@ -1,5 +1,5 @@
 ﻿
-using BookingSystem.Application.DTOs;
+using BookingSystem.Application.Models;
 using BookingSystem.Application.Features.Bookings.Commands.CreateBooking;
 using BookingSystem.Application.Features.Bookings.Queries.GetMyBookings;
 using BookingSystem.Application.Interfaces;
@@ -28,7 +28,7 @@ namespace BookingSystem.Tests;
         }
 
         [Fact]
-        public async Task CreateBookingAsync_WhenApartmentIsAvailable_ReturnsBookingDto()
+        public async Task CreateBookingAsync_WhenApartmentIsAvailable_ReturnsBookingModel()
         {
             //Arrange
             var userId= "user1";
@@ -40,15 +40,15 @@ namespace BookingSystem.Tests;
                 Price = 100,
                 HostId = "host1"
             };
-            var dto=new CreateBookingCommand(apartmentId,
+            var request = new CreateBookingCommand(apartmentId,
                 new DateTime(2026,12,1,0,0,0,DateTimeKind.Utc),
                 new DateTime(2026,12,5,0,0,0,DateTimeKind.Utc));
             _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "user1" });
-            _bookingRepositoryMock.Setup(x=>x.IsBookingAvailableAsync(apartmentId,dto.StartDate, dto.EndDate)).ReturnsAsync(true);
+            _bookingRepositoryMock.Setup(x=>x.IsBookingAvailableAsync(apartmentId, request.StartDate, request.EndDate)).ReturnsAsync(true);
             _apartmentRepositoryMock.Setup(x=>x.GetApartmentByIdAsync(apartmentId)).ReturnsAsync(apartment);
             _bookingRepositoryMock.Setup(x => x.CreateBookingAsync(It.IsAny<Booking>())).ReturnsAsync((Booking booking) => { booking.Id=Guid.NewGuid(); return booking; });
             //Act
-            var result = await _createBookingHandler.Handle(dto, CancellationToken.None);
+            var result = await _createBookingHandler.Handle(request, CancellationToken.None);
             //Assert
             result.ShouldNotBeNull();
             result.TotalPrice.ShouldBe(400);

@@ -1,4 +1,4 @@
-﻿using BookingSystem.Application.DTOs;
+﻿using BookingSystem.Application.Models;
 using BookingSystem.Application.Features.Bookings.Commands.CreateBooking;
 using BookingSystem.Application.Features.Bookings.Queries.GetMyBookings;
 using MediatR;
@@ -12,10 +12,10 @@ public static class BookingsEndpoints
     {
         var group = app.MapGroup("api/bookings").RequireAuthorization();
 
-        group.MapPost("/", async (CreateBookingDTO bookingDTO, IMediator mediator, CancellationToken cancellationToken) =>
+        group.MapPost("/", async (CreateBookingRequest bookingRequest, IMediator mediator, CancellationToken cancellationToken) =>
         {
             var result = await mediator.Send(
-                new CreateBookingCommand(bookingDTO.ApartmentId, bookingDTO.StartDate, bookingDTO.EndDate),
+                new CreateBookingCommand(bookingRequest.ApartmentId, bookingRequest.StartDate, bookingRequest.EndDate),
                 cancellationToken);
             return Results.Ok(result);
         });

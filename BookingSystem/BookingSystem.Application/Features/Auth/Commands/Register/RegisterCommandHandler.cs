@@ -1,5 +1,5 @@
 using BookingSystem.Application.Common;
-using BookingSystem.Application.DTOs;
+using BookingSystem.Application.Models;
 using BookingSystem.Application.Interfaces;
 using BookingSystem.Domain.Entities;
 using MediatR;

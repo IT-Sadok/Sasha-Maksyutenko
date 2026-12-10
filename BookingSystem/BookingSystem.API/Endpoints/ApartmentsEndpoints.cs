@@ -1,4 +1,4 @@
-﻿using BookingSystem.Application.DTOs;
+﻿using BookingSystem.Application.Models;
 using BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartmentById;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartments;
@@ -14,10 +14,10 @@ public static class ApartmentsEndpoints
     {
         var group = app.MapGroup("api/apartments");
 
-        group.MapPost("/", async (ApartmentDto apartmentDto,IMediator mediator, CancellationToken cancellationToken) =>
+        group.MapPost("/", async (ApartmentModel apartmentModel,IMediator mediator, CancellationToken cancellationToken) =>
         {
             var result = await mediator.Send(
-                new CreateApartmentCommand(apartmentDto.Name, apartmentDto.Price, apartmentDto.NumberOfRooms, apartmentDto.Status),
+                new CreateApartmentCommand(apartmentModel.Name, apartmentModel.Price, apartmentModel.NumberOfRooms, apartmentModel.Status),
                 cancellationToken);
             return Results.Ok(result);
         }).RequireAuthorization();

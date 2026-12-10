@@ -29,7 +29,7 @@ namespace BookingSystem.Tests;
         }
 
         [Fact]
-        public async Task  GetApartmentbyIdAsync_WhenApartmentExists_ReturnsApartmentDto()
+        public async Task GetApartmentByIdAsync_WhenApartmentExists_ReturnsApartmentModel()
         {
             //Arrange
             var apartmentId = Guid.NewGuid();
@@ -87,16 +87,16 @@ namespace BookingSystem.Tests;
         }
 
         [Fact]
-        public async Task CreateApartmentAsync_ReturnsApartmentDtoWithCorrectHostId()
+        public async Task CreateApartmentAsync_ReturnsApartmentModelWithCorrectHostId()
         {
             // Arrange
             var hostId = "host1";
-            var apartmentDto = new CreateApartmentCommand("New Apartment", 200, 3, ApartmentStatus.Available);
+            var createCommand = new CreateApartmentCommand("New Apartment", 200, 3, ApartmentStatus.Available);
             _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "host1" });
             _apartmentRepositoryMock.Setup(x=>x.AddApartmentAsync(It.IsAny<Apartment>())).ReturnsAsync((Apartment apartment) => { apartment.Id=Guid.NewGuid(); return apartment; });
            
             // Act
-            var result=await _createApartmentHandler.Handle(apartmentDto, CancellationToken.None);
+            var result = await _createApartmentHandler.Handle(createCommand, CancellationToken.None);
             
             // Assert
             result.ShouldNotBeNull();

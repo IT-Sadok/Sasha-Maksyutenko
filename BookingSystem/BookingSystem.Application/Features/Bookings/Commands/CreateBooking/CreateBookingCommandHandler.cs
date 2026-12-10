@@ -1,11 +1,11 @@
-using BookingSystem.Application.DTOs;
+using BookingSystem.Application.Models;
 using BookingSystem.Application.Interfaces;
 using BookingSystem.Domain.Entities;
 using MediatR;
 
 namespace BookingSystem.Application.Features.Bookings.Commands.CreateBooking;
 
-public class CreateBookingCommandHandler : IRequestHandler<CreateBookingCommand, BookingDTO>
+public class CreateBookingCommandHandler : IRequestHandler<CreateBookingCommand, BookingModel>
 {
     private readonly IBookingRepository _bookingRepository;
     private readonly IApartmentRepository _apartmentRepository;
@@ -16,7 +16,7 @@ public class CreateBookingCommandHandler : IRequestHandler<CreateBookingCommand,
         _apartmentRepository = apartmentRepository;
         _userContextService = userContextService;
     }
-    public async Task<BookingDTO> Handle(CreateBookingCommand request, CancellationToken cancellationToken)
+    public async Task<BookingModel> Handle(CreateBookingCommand request, CancellationToken cancellationToken)
     {
         var userContext = _userContextService.GetUserContext();
         var isAvailable = await _bookingRepository.IsBookingAvailableAsync(
@@ -40,7 +40,7 @@ public class CreateBookingCommandHandler : IRequestHandler<CreateBookingCommand,
             TotalPrice = totalPrice,
         });
 
-        return new BookingDTO
+        return new BookingModel
         {
             Id = booking.Id,
             UserId = booking.UserId,

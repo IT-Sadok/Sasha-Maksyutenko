@@ -1,7 +1,7 @@
 ﻿
-namespace BookingSystem.Application.DTOs;
+namespace BookingSystem.Application.Models;
 
-    public class CreateBookingDTO
+    public class CreateBookingRequest
     {
         public Guid ApartmentId { get; set; }
         public DateTime StartDate { get; set; }

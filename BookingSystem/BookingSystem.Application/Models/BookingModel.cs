@@ -1,7 +1,7 @@
 ﻿
-namespace BookingSystem.Application.DTOs;
+namespace BookingSystem.Application.Models;
 
-    public class BookingDTO
+    public class BookingModel
     {
         public Guid Id { get; set; }
         public string UserId { get; set; } = null!;

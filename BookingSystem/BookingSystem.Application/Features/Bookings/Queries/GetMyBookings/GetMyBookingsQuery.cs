@@ -1,7 +1,7 @@
-﻿using BookingSystem.Application.DTOs;
+﻿using BookingSystem.Application.Models;
 using MediatR;
 
 namespace BookingSystem.Application.Features.Bookings.Queries.GetMyBookings;
 
 public record GetMyBookingsQuery()
-    : IRequest<IEnumerable<BookingDTO>>;
+    : IRequest<IEnumerable<BookingModel>>;

@@ -1,11 +1,11 @@
-using BookingSystem.Application.DTOs;
+using BookingSystem.Application.Models;
 using BookingSystem.Application.Interfaces;
 using BookingSystem.Domain.Entities;
 using MediatR;
 
 namespace BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
 
-public class CreateApartmentCommandHandler : IRequestHandler<CreateApartmentCommand, ApartmentDto>
+public class CreateApartmentCommandHandler : IRequestHandler<CreateApartmentCommand, ApartmentModel>
 {
     private readonly IApartmentRepository _apartmentRepository;
     private readonly IUserContextService _userContextService;
@@ -14,7 +14,7 @@ public class CreateApartmentCommandHandler : IRequestHandler<CreateApartmentComm
         _apartmentRepository = apartmentRepository;
         _userContextService = userContextService;
     }
-    public async Task<ApartmentDto> Handle(CreateApartmentCommand request, CancellationToken cancellationToken)
+    public async Task<ApartmentModel> Handle(CreateApartmentCommand request, CancellationToken cancellationToken)
     {
         var userContext = _userContextService.GetUserContext();
         var apartment = await _apartmentRepository.AddApartmentAsync(new Apartment
@@ -25,7 +25,7 @@ public class CreateApartmentCommandHandler : IRequestHandler<CreateApartmentComm
             Status = request.Status,
             HostId = userContext.UserId
         });
-        return new ApartmentDto
+        return new ApartmentModel
         {
             Id = apartment.Id,
             Name = apartment.Name,

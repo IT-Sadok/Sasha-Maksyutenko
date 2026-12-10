@@ -1,4 +1,4 @@
-﻿using BookingSystem.Application.DTOs;
+﻿using BookingSystem.Application.Models;
 using BookingSystem.Application.Features.Auth.Commands.Login;
 using BookingSystem.Application.Features.Auth.Commands.Register;
 using MediatR;
