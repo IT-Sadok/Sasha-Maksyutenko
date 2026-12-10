@@ -5,6 +5,7 @@ using BookingSystem.Application.Features.Apartments.Queries.GetApartments;
 using BookingSystem.Application.Interfaces;
 using BookingSystem.Application.Models;
 using BookingSystem.Domain.Entities;
+using BookingSystem.Domain.Enums;
 using Moq;
 using Shouldly;
 
@@ -37,7 +38,7 @@ namespace BookingSystem.Tests;
                 Id = apartmentId,
                 Name = "Test Apartment",
                 HostId = "host1",
-                IsAvailable = true,
+                Status = ApartmentStatus.Available,
                 Price = 100,
                 NumberOfRooms = 2
             };
@@ -71,8 +72,8 @@ namespace BookingSystem.Tests;
             //Arrange
             var apartments = new List<Apartment>
             {
-                new Apartment { Id = Guid.NewGuid(), Name = "Apartment 1", HostId = "host1", IsAvailable = true, Price = 100, NumberOfRooms = 2 },
-                new Apartment { Id = Guid.NewGuid(), Name = "Apartment 2", HostId = "host2", IsAvailable = false, Price = 150, NumberOfRooms = 3 }
+                new Apartment { Id = Guid.NewGuid(), Name = "Apartment 1", HostId = "host1", Status = ApartmentStatus.Available, Price = 100, NumberOfRooms = 2 },
+                new Apartment { Id = Guid.NewGuid(), Name = "Apartment 2", HostId = "host2", Status = ApartmentStatus.Unavailable, Price = 150, NumberOfRooms = 3 }
             };
             _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "host1" });
             _apartmentRepositoryMock.Setup(x => x.GetAllAsync()).ReturnsAsync(apartments);
@@ -90,7 +91,7 @@ namespace BookingSystem.Tests;
         {
             // Arrange
             var hostId = "host1";
-            var apartmentDto = new CreateApartmentCommand("New Apartment", 200, 3, true);
+            var apartmentDto = new CreateApartmentCommand("New Apartment", 200, 3, ApartmentStatus.Available);
             _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "host1" });
             _apartmentRepositoryMock.Setup(x=>x.AddApartmentAsync(It.IsAny<Apartment>())).ReturnsAsync((Apartment apartment) => { apartment.Id=Guid.NewGuid(); return apartment; });
            

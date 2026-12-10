@@ -18,7 +18,7 @@ public class GetApartmentsQueryHandler : IRequestHandler<GetApartmentsQuery, IEn
         {
             Id = apartment.Id,
             Name = apartment.Name,
-            IsAvailable = apartment.IsAvailable,
+            Status = apartment.Status,
             Price = apartment.Price,
             NumberOfRooms = apartment.NumberOfRooms,
             HostId = apartment.HostId,

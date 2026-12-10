@@ -22,14 +22,14 @@ public class CreateApartmentCommandHandler : IRequestHandler<CreateApartmentComm
             Name = request.Name,
             Price = request.Price,
             NumberOfRooms = request.NumberOfRooms,
-            IsAvailable = request.IsAvailable,
+            Status = request.Status,
             HostId = userContext.UserId
         });
         return new ApartmentDto
         {
             Id = apartment.Id,
             Name = apartment.Name,
-            IsAvailable = apartment.IsAvailable,
+            Status = apartment.Status,
             Price = apartment.Price,
             NumberOfRooms = apartment.NumberOfRooms,
             HostId = apartment.HostId

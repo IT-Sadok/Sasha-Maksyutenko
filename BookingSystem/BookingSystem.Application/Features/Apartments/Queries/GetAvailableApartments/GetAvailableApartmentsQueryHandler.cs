@@ -20,7 +20,7 @@ public class GetAvailableApartmentsQueryHandler : IRequestHandler<GetAvailableAp
         {
             Id = apartment.Id,
             Name = apartment.Name,
-            IsAvailable = apartment.IsAvailable,
+            Status = apartment.Status,
             Price = apartment.Price,
             NumberOfRooms = apartment.NumberOfRooms,
             HostId = apartment.HostId,

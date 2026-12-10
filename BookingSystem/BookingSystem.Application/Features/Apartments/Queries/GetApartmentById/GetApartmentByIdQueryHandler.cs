@@ -14,12 +14,11 @@ public class GetApartmentByIdQueryHandler : IRequestHandler<GetApartmentByIdQuer
     public async Task<ApartmentDto?> Handle(GetApartmentByIdQuery request, CancellationToken cancellationToken)
     {
         var apartment = await _apartmentRepository.GetApartmentByIdAsync(request.Id);
-        if (apartment == null) return null;
-        return new ApartmentDto
+        return apartment == null ? null : new ApartmentDto
         {
             Id = apartment.Id,
             Name = apartment.Name,
-            IsAvailable = apartment.IsAvailable,
+            Status = apartment.Status,
             Price = apartment.Price,
             NumberOfRooms = apartment.NumberOfRooms,
             HostId = apartment.HostId,
