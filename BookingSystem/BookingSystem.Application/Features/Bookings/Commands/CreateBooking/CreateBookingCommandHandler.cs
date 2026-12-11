@@ -17,13 +17,14 @@ public class CreateBookingCommandHandler(
         var isAvailable = await bookingRepository.IsBookingAvailableAsync(
            request.ApartmentId,
            request.StartDate,
-           request.EndDate);
+            request.EndDate,
+            cancellationToken);
         if (!isAvailable)
         {
             throw new Exception("The apartment is not available for the selected dates.");
         }
 
-        var apartment = await apartmentRepository.GetApartmentByIdAsync(request.ApartmentId)
+        var apartment = await apartmentRepository.GetApartmentByIdAsync(request.ApartmentId, cancellationToken)
             ?? throw new Exception("The apartment was not found.");
         var totalPrice = (request.EndDate - request.StartDate).Days * apartment.Price;
         var booking = await bookingRepository.CreateBookingAsync(new Booking
@@ -33,7 +34,7 @@ public class CreateBookingCommandHandler(
             StartDate = request.StartDate,
             EndDate = request.EndDate,
             TotalPrice = totalPrice,
-        });
+        }, cancellationToken);
 
         return booking.ToModel(apartment.Name);
     }

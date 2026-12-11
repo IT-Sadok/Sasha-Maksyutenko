@@ -4,5 +4,5 @@ namespace BookingSystem.Application.Models;
 
 public class UserContext
 {
-    public string UserId { get; set; } = null!;
+    public required string UserId { get; set; }
 }

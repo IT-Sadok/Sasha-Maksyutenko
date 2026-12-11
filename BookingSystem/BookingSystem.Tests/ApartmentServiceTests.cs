@@ -1,5 +1,4 @@
-﻿
-using BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
+﻿using BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartmentById;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartments;
 using BookingSystem.Application.Interfaces;
@@ -93,7 +92,9 @@ namespace BookingSystem.Tests;
             var hostId = "host1";
             var createCommand = new CreateApartmentCommand("New Apartment", 200, 3, ApartmentStatus.Available);
             _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "host1" });
-            _apartmentRepositoryMock.Setup(x=>x.AddApartmentAsync(It.IsAny<Apartment>())).ReturnsAsync((Apartment apartment) => { apartment.Id=Guid.NewGuid(); return apartment; });
+            _apartmentRepositoryMock
+                .Setup(x => x.AddApartmentAsync(It.IsAny<Apartment>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Apartment apartment, CancellationToken _) => { apartment.Id = Guid.NewGuid(); return apartment; });
            
             // Act
             var result = await _createApartmentHandler.Handle(createCommand, CancellationToken.None);

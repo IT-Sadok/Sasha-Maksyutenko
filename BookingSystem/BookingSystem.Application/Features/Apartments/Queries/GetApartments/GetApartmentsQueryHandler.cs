@@ -10,7 +10,7 @@ public class GetApartmentsQueryHandler(IApartmentRepository apartmentRepository)
 {
     public async Task<IEnumerable<ApartmentModel>> Handle(GetApartmentsQuery request, CancellationToken cancellationToken)
     {
-        var apartments = await apartmentRepository.GetAllAsync(request.Start, request.End);
+        var apartments = await apartmentRepository.GetAllAsync(request.Start, request.End, cancellationToken);
         return apartments.Select(apartment => apartment.ToModel());
     }
 }

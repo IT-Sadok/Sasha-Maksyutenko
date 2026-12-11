@@ -11,7 +11,7 @@ public class GetMyBookingsQueryHandler(IBookingRepository bookingRepository, IUs
     public async Task<IEnumerable<BookingModel>> Handle(GetMyBookingsQuery request, CancellationToken cancellationToken)
     {
         var userContext = userContextService.GetUserContext();
-        var bookings = await bookingRepository.GetBookingsByUserIdAsync(userContext.UserId);
+        var bookings = await bookingRepository.GetBookingsByUserIdAsync(userContext.UserId, cancellationToken);
         return bookings.Select(booking => booking.ToModel());
     }
 }

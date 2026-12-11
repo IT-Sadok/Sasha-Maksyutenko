@@ -1,5 +1,4 @@
-﻿
-using BookingSystem.Application.Models;
+﻿using BookingSystem.Application.Models;
 using BookingSystem.Application.Features.Bookings.Commands.CreateBooking;
 using BookingSystem.Application.Features.Bookings.Queries.GetMyBookings;
 using BookingSystem.Application.Interfaces;
@@ -46,7 +45,9 @@ namespace BookingSystem.Tests;
             _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "user1" });
             _bookingRepositoryMock.Setup(x=>x.IsBookingAvailableAsync(apartmentId, request.StartDate, request.EndDate)).ReturnsAsync(true);
             _apartmentRepositoryMock.Setup(x=>x.GetApartmentByIdAsync(apartmentId)).ReturnsAsync(apartment);
-            _bookingRepositoryMock.Setup(x => x.CreateBookingAsync(It.IsAny<Booking>())).ReturnsAsync((Booking booking) => { booking.Id=Guid.NewGuid(); return booking; });
+            _bookingRepositoryMock
+                .Setup(x => x.CreateBookingAsync(It.IsAny<Booking>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Booking booking, CancellationToken _) => { booking.Id = Guid.NewGuid(); return booking; });
             //Act
             var result = await _createBookingHandler.Handle(request, CancellationToken.None);
             //Assert

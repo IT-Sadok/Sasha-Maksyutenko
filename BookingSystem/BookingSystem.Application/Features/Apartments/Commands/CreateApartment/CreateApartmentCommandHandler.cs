@@ -19,7 +19,7 @@ public class CreateApartmentCommandHandler(IApartmentRepository apartmentReposit
             NumberOfRooms = request.NumberOfRooms,
             Status = request.Status,
             HostId = userContext.UserId
-        });
+        }, cancellationToken);
         return apartment.ToModel();
     }
 }
