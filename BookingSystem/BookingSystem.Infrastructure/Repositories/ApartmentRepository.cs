@@ -15,9 +15,19 @@ public class ApartmentRepository(AppDbContext context) : IApartmentRepository
         return apartment;
     }
 
-    public async Task<IEnumerable<Apartment>> GetAllAsync()
+    public async Task<IEnumerable<Apartment>> GetAllAsync(DateTime? startDate = null, DateTime? endDate = null)
     {
-        return await context.Apartments.ToListAsync();
+        var apartments = context.Apartments.AsQueryable();
+
+        if (startDate.HasValue && endDate.HasValue)
+        {
+            apartments = apartments.Where(a => !context.Bookings.Any(b =>
+                b.ApartmentId == a.Id &&
+                b.StartDate < endDate.Value &&
+                b.EndDate > startDate.Value));
+        }
+
+        return await apartments.ToListAsync();
     }
 
     public async Task<Apartment?> GetApartmentByIdAsync(Guid apartmentId)
@@ -25,10 +35,4 @@ public class ApartmentRepository(AppDbContext context) : IApartmentRepository
         return await context.Apartments.FindAsync(apartmentId);
     }
 
-    public async Task<IEnumerable<Apartment>> GetAvailableApartmentsAsync(DateTime startDate, DateTime endDate)
-    {
-        return await context.Apartments
-            .Where(a => !context.Bookings.Any(b => b.ApartmentId == a.Id && b.StartDate < endDate && b.EndDate > startDate))
-            .ToListAsync();
-    }
 }

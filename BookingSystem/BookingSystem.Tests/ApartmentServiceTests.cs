@@ -76,7 +76,7 @@ namespace BookingSystem.Tests;
                 new Apartment { Id = Guid.NewGuid(), Name = "Apartment 2", HostId = "host2", Status = ApartmentStatus.Unavailable, Price = 150, NumberOfRooms = 3 }
             };
             _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "host1" });
-            _apartmentRepositoryMock.Setup(x => x.GetAllAsync()).ReturnsAsync(apartments);
+            _apartmentRepositoryMock.Setup(x => x.GetAllAsync(null, null)).ReturnsAsync(apartments);
             
             //Act
             var result = await _getApartmentsHandler.Handle(new GetApartmentsQuery(), CancellationToken.None);

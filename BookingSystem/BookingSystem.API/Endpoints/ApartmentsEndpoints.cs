@@ -2,7 +2,6 @@
 using BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartmentById;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartments;
-using BookingSystem.Application.Features.Apartments.Queries.GetAvailableApartments;
 using BookingSystem.Domain.Enums;
 using MediatR;
 
@@ -24,14 +23,7 @@ public static class ApartmentsEndpoints
 
         group.MapGet("/", async (DateTime? start, DateTime? end, IMediator mediator, CancellationToken cancellationToken) =>
         {
-            if (start.HasValue != end.HasValue)
-            {
-                return Results.BadRequest("Both start and end must be provided together.");
-            }
-
-            var apartments = start.HasValue
-                ? await mediator.Send(new GetAvailableApartmentsQuery(start.Value, end!.Value), cancellationToken)
-                : await mediator.Send(new GetApartmentsQuery(), cancellationToken);
+            var apartments = await mediator.Send(new GetApartmentsQuery(start, end), cancellationToken);
             return Results.Ok(apartments);
         });
 
