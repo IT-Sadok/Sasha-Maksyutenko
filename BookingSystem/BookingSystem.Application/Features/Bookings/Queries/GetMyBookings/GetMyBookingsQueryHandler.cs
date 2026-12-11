@@ -1,6 +1,7 @@
 using BookingSystem.Application.Models;
 using BookingSystem.Application.Interfaces;
 using MediatR;
+using BookingSystem.Application.Mapping;
 
 namespace BookingSystem.Application.Features.Bookings.Queries.GetMyBookings;
 
@@ -11,15 +12,6 @@ public class GetMyBookingsQueryHandler(IBookingRepository bookingRepository, IUs
     {
         var userContext = userContextService.GetUserContext();
         var bookings = await bookingRepository.GetBookingsByUserIdAsync(userContext.UserId);
-        return bookings.Select(booking => new BookingModel
-        {
-            Id = booking.Id,
-            UserId = booking.UserId,
-            ApartmentId = booking.ApartmentId,
-            StartDate = booking.StartDate,
-            EndDate = booking.EndDate,
-            TotalPrice = booking.TotalPrice,
-            ApartmentName = booking.Apartment.Name
-        });
+        return bookings.Select(booking => booking.ToModel());
     }
 }

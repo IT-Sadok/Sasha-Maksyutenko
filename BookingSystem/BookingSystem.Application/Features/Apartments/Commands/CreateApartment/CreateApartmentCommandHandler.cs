@@ -1,5 +1,6 @@
 using BookingSystem.Application.Models;
 using BookingSystem.Application.Interfaces;
+using BookingSystem.Application.Mapping;
 using BookingSystem.Domain.Entities;
 using MediatR;
 
@@ -19,14 +20,6 @@ public class CreateApartmentCommandHandler(IApartmentRepository apartmentReposit
             Status = request.Status,
             HostId = userContext.UserId
         });
-        return new ApartmentModel
-        {
-            Id = apartment.Id,
-            Name = apartment.Name,
-            Status = apartment.Status,
-            Price = apartment.Price,
-            NumberOfRooms = apartment.NumberOfRooms,
-            HostId = apartment.HostId
-        };
+        return apartment.ToModel();
     }
 }

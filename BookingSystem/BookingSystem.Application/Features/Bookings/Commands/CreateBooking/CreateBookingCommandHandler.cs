@@ -1,5 +1,6 @@
 using BookingSystem.Application.Models;
 using BookingSystem.Application.Interfaces;
+using BookingSystem.Application.Mapping;
 using BookingSystem.Domain.Entities;
 using MediatR;
 
@@ -34,15 +35,6 @@ public class CreateBookingCommandHandler(
             TotalPrice = totalPrice,
         });
 
-        return new BookingModel
-        {
-            Id = booking.Id,
-            UserId = booking.UserId,
-            ApartmentId = booking.ApartmentId,
-            StartDate = booking.StartDate,
-            EndDate = booking.EndDate,
-            TotalPrice = booking.TotalPrice,
-            ApartmentName = apartment.Name
-        };
+        return booking.ToModel(apartment.Name);
     }
 }
