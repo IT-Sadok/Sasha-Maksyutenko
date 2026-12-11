@@ -14,8 +14,8 @@ public static class AuthEndpoints
 
         group.MapPost("register", async(RegisterRequest registerRequest, IMediator mediator, CancellationToken cancellationToken) => {
             var result = await mediator.Send(
-            new RegisterCommand(registerRequest.Name, registerRequest.Email, registerRequest.Password, registerRequest.Role),
-            cancellationToken);
+                new RegisterCommand(registerRequest.Name, registerRequest.Email, registerRequest.Password, registerRequest.Role),
+                cancellationToken);
             if (!result.IsSuccess)
             {
                 return Results.BadRequest(new { error = result.Error });
@@ -26,8 +26,8 @@ public static class AuthEndpoints
 
         group.MapPost("login", async(LoginRequest loginRequest, IMediator mediator, CancellationToken cancellationToken) => {
             var result = await mediator.Send(
-            new LoginCommand(loginRequest.Email, loginRequest.Password),
-            cancellationToken);
+                new LoginCommand(loginRequest.Email, loginRequest.Password),
+                cancellationToken);
             if (!result.IsSuccess)
             {
                 return Results.Json(new { error = result.Error }, statusCode: 401);
@@ -35,8 +35,6 @@ public static class AuthEndpoints
 
             return Results.Ok(result.Value);
         }).AddEndpointFilter<ValidationFilter<LoginRequest>>();
-
-        
 
         return app;
     }
