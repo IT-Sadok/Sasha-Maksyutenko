@@ -9,11 +9,6 @@ public class GetApartmentsQueryHandler(IApartmentRepository apartmentRepository)
 {
     public async Task<IEnumerable<ApartmentModel>> Handle(GetApartmentsQuery request, CancellationToken cancellationToken)
     {
-        if (request.Start.HasValue != request.End.HasValue)
-        {
-            throw new ArgumentException("Both start and end must be provided together.");
-        }
-
         var apartments = await apartmentRepository.GetAllAsync(request.Start, request.End);
         return apartments.Select(apartment => new ApartmentModel
         {
