@@ -1,7 +1,7 @@
 ﻿
 
-namespace BookingSystem.Domain.Entities
-{
+namespace BookingSystem.Domain.Entities;
+
     public class Booking
     {
         public Apartment Apartment { get; set; } = null!;
@@ -12,4 +12,3 @@ namespace BookingSystem.Domain.Entities
         public DateTime EndDate { get; set; }
         public decimal TotalPrice { get; set; }
     }
-}

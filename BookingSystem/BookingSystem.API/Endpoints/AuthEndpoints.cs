@@ -1,0 +1,41 @@
+﻿using BookingSystem.Application.Models;
+using BookingSystem.Application.Features.Auth.Commands.Login;
+using BookingSystem.Application.Features.Auth.Commands.Register;
+using MediatR;
+using BookingSystem.API.Filters;
+
+namespace BookingSystem.API.Endpoints;
+
+public static class AuthEndpoints
+{
+    public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
+    {
+        var group = app.MapGroup("api/auth");
+
+        group.MapPost("register", async(RegisterRequest registerRequest, IMediator mediator, CancellationToken cancellationToken) => {
+            var result = await mediator.Send(
+                new RegisterCommand(registerRequest.Name, registerRequest.Email, registerRequest.Password, registerRequest.Role),
+                cancellationToken);
+            if (!result.IsSuccess)
+            {
+                return Results.BadRequest(new { error = result.Error });
+            }
+
+            return Results.Ok(result.Value);
+        }).AddEndpointFilter<ValidationFilter<RegisterRequest>>();
+
+        group.MapPost("login", async(LoginRequest loginRequest, IMediator mediator, CancellationToken cancellationToken) => {
+            var result = await mediator.Send(
+                new LoginCommand(loginRequest.Email, loginRequest.Password),
+                cancellationToken);
+            if (!result.IsSuccess)
+            {
+                return Results.Json(new { error = result.Error }, statusCode: 401);
+            }
+
+            return Results.Ok(result.Value);
+        }).AddEndpointFilter<ValidationFilter<LoginRequest>>();
+
+        return app;
+    }
+}

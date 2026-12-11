@@ -5,35 +5,30 @@ using Microsoft.AspNetCore.Identity;
 
 namespace BookingSystem.Infrastructure.Services;
 
-public class UserService : IUserService
+public class UserService(UserManager<ApplicationUser> userManager) : IUserService
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-    public UserService(UserManager<ApplicationUser>userManager)
-    {
-        _userManager = userManager;
-    }
     public Task<IdentityResult> AddToRoleAsync(ApplicationUser user, string role, CancellationToken cancellationToken)
     {
-        return _userManager.AddToRoleAsync(user, role);
+        return userManager.AddToRoleAsync(user, role);
     }
 
     public Task<bool> IsPasswordValidAsync(ApplicationUser user, string password, CancellationToken cancellationToken   )
     {
-        return _userManager.CheckPasswordAsync(user, password);
+        return userManager.CheckPasswordAsync(user, password);
     }
 
     public Task<IdentityResult> CreateAsync(ApplicationUser user, string password, CancellationToken cancellationToken)
     {
-        return _userManager.CreateAsync(user, password);
+        return userManager.CreateAsync(user, password);
     }
 
     public Task<ApplicationUser?> FindByEmailAsync(string email, CancellationToken cancellationToken)
     {
-        return _userManager.FindByEmailAsync(email);
+        return userManager.FindByEmailAsync(email);
     }
 
     public Task<IList<string>> GetRolesAsync(ApplicationUser user, CancellationToken cancellationToken)
     {
-        return _userManager.GetRolesAsync(user);
+        return userManager.GetRolesAsync(user);
     }
 }

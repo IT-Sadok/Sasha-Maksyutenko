@@ -1,26 +1,34 @@
-﻿
-using BookingSystem.Application.DTOs;
+﻿using BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
+using BookingSystem.Application.Features.Apartments.Queries.GetApartmentById;
+using BookingSystem.Application.Features.Apartments.Queries.GetApartments;
 using BookingSystem.Application.Interfaces;
+using BookingSystem.Application.Models;
 using BookingSystem.Domain.Entities;
-using BookingSystem.Infrastructure.Services;
+using BookingSystem.Domain.Enums;
 using Moq;
 using Shouldly;
 
-namespace BookingSystem.Tests
-{
+namespace BookingSystem.Tests;
+
     public class ApartmentServiceTests
     {
         private readonly Mock<IApartmentRepository> _apartmentRepositoryMock;
-        private readonly ApartmentService _apartmentService;
+        private readonly Mock<IUserContextService> _userContextServiceMock;
+        private readonly GetApartmentByIdQueryHandler _getApartmentByIdHandler;
+        private readonly GetApartmentsQueryHandler _getApartmentsHandler;
+        private readonly CreateApartmentCommandHandler _createApartmentHandler;
 
         public ApartmentServiceTests()
         {
+            _userContextServiceMock = new Mock<IUserContextService>();
             _apartmentRepositoryMock = new Mock<IApartmentRepository>();
-            _apartmentService = new ApartmentService(_apartmentRepositoryMock.Object);
+            _getApartmentByIdHandler = new GetApartmentByIdQueryHandler(_apartmentRepositoryMock.Object);
+            _getApartmentsHandler = new GetApartmentsQueryHandler(_apartmentRepositoryMock.Object);
+            _createApartmentHandler = new CreateApartmentCommandHandler(_apartmentRepositoryMock.Object, _userContextServiceMock.Object);
         }
 
         [Fact]
-        public async Task  GetApartmentbyIdAsync_WhenApartmentExists_ReturnsApartmentDto()
+        public async Task GetApartmentByIdAsync_WhenApartmentExists_ReturnsApartmentModel()
         {
             //Arrange
             var apartmentId = Guid.NewGuid();
@@ -29,13 +37,14 @@ namespace BookingSystem.Tests
                 Id = apartmentId,
                 Name = "Test Apartment",
                 HostId = "host1",
-                IsAvailable = true,
+                Status = ApartmentStatus.Available,
                 Price = 100,
                 NumberOfRooms = 2
             };
-            _apartmentRepositoryMock.Setup(x=>x.GetApartmentById(apartmentId)).ReturnsAsync(aparment);
+            _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "host1" });
+            _apartmentRepositoryMock.Setup(x=>x.GetApartmentByIdAsync(apartmentId)).ReturnsAsync(aparment);
             //Act
-            var result=await _apartmentService.GetApartmentByIdAsync(apartmentId);
+            var result=await _getApartmentByIdHandler.Handle(new GetApartmentByIdQuery(apartmentId), CancellationToken.None);
             //Assert
             result.ShouldNotBeNull();
             result.Name.ShouldBe("Test Apartment");
@@ -46,10 +55,11 @@ namespace BookingSystem.Tests
         {
             //Arrange
             var apartmentId=Guid.NewGuid();
-            _apartmentRepositoryMock.Setup(x => x.GetApartmentById(apartmentId)).ReturnsAsync((Apartment?)null);
+            _apartmentRepositoryMock.Setup(x => x.GetApartmentByIdAsync(apartmentId))!.ReturnsAsync((Apartment?)null);
+            _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "host1" });
             
             //Act
-            var result=await _apartmentService.GetApartmentByIdAsync(apartmentId);
+            var result=await _getApartmentByIdHandler.Handle(new GetApartmentByIdQuery(apartmentId), CancellationToken.None);
             
             //Assert
             result.ShouldBeNull();
@@ -61,13 +71,14 @@ namespace BookingSystem.Tests
             //Arrange
             var apartments = new List<Apartment>
             {
-                new Apartment { Id = Guid.NewGuid(), Name = "Apartment 1", HostId = "host1", IsAvailable = true, Price = 100, NumberOfRooms = 2 },
-                new Apartment { Id = Guid.NewGuid(), Name = "Apartment 2", HostId = "host2", IsAvailable = false, Price = 150, NumberOfRooms = 3 }
+                new Apartment { Id = Guid.NewGuid(), Name = "Apartment 1", HostId = "host1", Status = ApartmentStatus.Available, Price = 100, NumberOfRooms = 2 },
+                new Apartment { Id = Guid.NewGuid(), Name = "Apartment 2", HostId = "host2", Status = ApartmentStatus.Unavailable, Price = 150, NumberOfRooms = 3 }
             };
-            _apartmentRepositoryMock.Setup(x => x.GetAll()).ReturnsAsync(apartments);
+            _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "host1" });
+            _apartmentRepositoryMock.Setup(x => x.GetAllAsync(null, null)).ReturnsAsync(apartments);
             
             //Act
-            var result = await _apartmentService.ListApartmentsAsync();
+            var result = await _getApartmentsHandler.Handle(new GetApartmentsQuery(), CancellationToken.None);
             
             //Assert
             result.ShouldNotBeNull();
@@ -75,21 +86,18 @@ namespace BookingSystem.Tests
         }
 
         [Fact]
-        public async Task CreateApartmentAsync_ReturnsApartmentDtoWithCorrectHostId()
+        public async Task CreateApartmentAsync_ReturnsApartmentModelWithCorrectHostId()
         {
             // Arrange
             var hostId = "host1";
-            var apartmentDto = new ApartmentDto
-            {
-                Name = "New Apartment",
-                IsAvailable = true,
-                Price = 200,
-                NumberOfRooms = 3
-            };
-            _apartmentRepositoryMock.Setup(x=>x.AddApartment(It.IsAny<Apartment>())).ReturnsAsync((Apartment apartment) => { apartment.Id=Guid.NewGuid(); return apartment; });
+            var createCommand = new CreateApartmentCommand("New Apartment", 200, 3, ApartmentStatus.Available);
+            _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "host1" });
+            _apartmentRepositoryMock
+                .Setup(x => x.AddApartmentAsync(It.IsAny<Apartment>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Apartment apartment, CancellationToken _) => { apartment.Id = Guid.NewGuid(); return apartment; });
            
             // Act
-            var result=await _apartmentService.CreateApartmentAsync(apartmentDto, hostId);
+            var result = await _createApartmentHandler.Handle(createCommand, CancellationToken.None);
             
             // Assert
             result.ShouldNotBeNull();
@@ -97,4 +105,3 @@ namespace BookingSystem.Tests
             result.Name.ShouldBe("New Apartment");
         }
     }
-}

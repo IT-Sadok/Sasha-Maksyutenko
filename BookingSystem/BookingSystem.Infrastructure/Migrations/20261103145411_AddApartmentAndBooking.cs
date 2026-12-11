@@ -3,8 +3,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace BookingSystem.Infrastructure.Migrations
-{
+namespace BookingSystem.Infrastructure.Migrations;
+
     /// <inheritdoc />
     public partial class AddApartmentAndBooking : Migration
     {
@@ -54,4 +54,3 @@ namespace BookingSystem.Infrastructure.Migrations
                 name: "Bookings");
         }
     }
-}
