@@ -1,42 +1,38 @@
-﻿
 using BookingSystem.Application.Interfaces;
 using BookingSystem.Domain.Entities;
 using BookingSystem.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace BookingSystem.Infrastructure.Repositories
+namespace BookingSystem.Infrastructure.Repositories;
+
+public class ApartmentRepository(AppDbContext context) : IApartmentRepository
 {
-    public class ApartmentRepository : IApartmentRepository
+    public async Task<Apartment> AddApartmentAsync(Apartment apartment, CancellationToken cancellationToken = default)
     {
-        private readonly AppDbContext _context;
-        public ApartmentRepository(AppDbContext context)
-        {
-            _context = context;
-        }
-
-        public async Task<Apartment> AddApartment(Apartment apartment)
-        {
-            apartment.Id = Guid.NewGuid();
-            _context.Apartments.Add(apartment);
-            await _context.SaveChangesAsync();
-            return apartment;
-        }
-
-        public async Task<IEnumerable<Apartment>> GetAll()
-        {
-            return await _context.Apartments.ToListAsync();
-        }
-
-        public async Task<Apartment?> GetApartmentById(Guid apartmentId)
-        {
-            return await _context.Apartments.FindAsync(apartmentId);
-        }
-
-        public async Task<IEnumerable<Apartment>> GetAvailableApartments(DateTime startDate, DateTime endDate)
-        {
-            return await _context.Apartments
-                .Where(a => !_context.Bookings.Any(b => b.ApartmentId == a.Id && b.StartDate < endDate && b.EndDate > startDate))
-                .ToListAsync();
-        }
+        apartment.Id = Guid.NewGuid();
+        context.Apartments.Add(apartment);
+        await context.SaveChangesAsync(cancellationToken);
+        return apartment;
     }
+
+    public async Task<IEnumerable<Apartment>> GetAllAsync(DateTime? startDate = null, DateTime? endDate = null, CancellationToken cancellationToken = default)
+    {
+        var apartments = context.Apartments.AsQueryable();
+
+        if (startDate.HasValue && endDate.HasValue)
+        {
+            apartments = apartments.Where(a => !context.Bookings.Any(b =>
+                b.ApartmentId == a.Id &&
+                b.StartDate < endDate.Value &&
+                b.EndDate > startDate.Value));
+        }
+
+        return await apartments.ToListAsync(cancellationToken);
+    }
+
+    public async Task<Apartment?> GetApartmentByIdAsync(Guid apartmentId, CancellationToken cancellationToken = default)
+    {
+        return await context.Apartments.FindAsync([apartmentId], cancellationToken);
+    }
+
 }

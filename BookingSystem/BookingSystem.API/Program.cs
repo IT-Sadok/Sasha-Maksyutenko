@@ -1,7 +1,9 @@
+using BookingSystem.API.Endpoints;
 using BookingSystem.API.Extensions;
-using BookingSystem.API.Filters;
 using BookingSystem.API.Middleware;
-using BookingSystem.Application.DTOs;
+using BookingSystem.API.Services;
+using BookingSystem.Application.Common;
+using BookingSystem.Application.Features.Auth.Commands.Register;
 using BookingSystem.Application.Interfaces;
 using BookingSystem.Application.Options;
 using BookingSystem.Application.Validators;
@@ -10,18 +12,13 @@ using BookingSystem.Infrastructure.Data;
 using BookingSystem.Infrastructure.Repositories;
 using BookingSystem.Infrastructure.Services;
 using FluentValidation;
+using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddUserSecrets<Program>(optional: true);
-
-builder.Services.AddControllers(options =>
-{
-    options.Filters.Add(typeof(ValidationFilter<RegisterRequest>));
-    options.Filters.Add(typeof(ValidationFilter<LoginRequest>));
-});
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
@@ -29,7 +26,6 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 });
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>();
-builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddSwaggerGen(options =>
@@ -50,13 +46,16 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterValidator>();
-builder.Services.AddScoped<IApartmentService, ApartmentService>();
-builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IApartmentRepository, ApartmentRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IUserContextService, UserContextService>();
+builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.AddMediatR(cfg =>
+    cfg.RegisterServicesFromAssembly(typeof(RegisterCommand).Assembly));
+builder.Services.AddHttpContextAccessor();
 var app = builder.Build();
 
 app.UseSwagger();
@@ -65,6 +64,8 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapControllers();
+app.MapAuthEndpoints(); 
+app.MapApartmentsEndpoints(); 
+app.MapBookingsEndpoints();
 await app.SeedRolesAsync();
 app.Run();

@@ -1,3 +1,3 @@
-﻿namespace BookingSystem.Application.DTOs;
+﻿namespace BookingSystem.Application.Models;
 
 public record LoginRequest(string Email, string Password);

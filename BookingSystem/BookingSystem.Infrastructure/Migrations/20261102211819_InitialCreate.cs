@@ -4,8 +4,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace BookingSystem.Infrastructure.Migrations
-{
+namespace BookingSystem.Infrastructure.Migrations;
+
     /// <inheritdoc />
     public partial class InitialCreate : Migration
     {
@@ -222,4 +222,3 @@ namespace BookingSystem.Infrastructure.Migrations
                 name: "AspNetUsers");
         }
     }
-}

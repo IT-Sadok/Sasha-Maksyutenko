@@ -1,8 +1,8 @@
 ﻿using FluentValidation;
-using BookingSystem.Application.DTOs;
+using BookingSystem.Application.Models;
 
-namespace BookingSystem.Application.Validators
-{
+namespace BookingSystem.Application.Validators;
+
     public class RegisterValidator:AbstractValidator<RegisterRequest>
     {
         private const int MinPasswordLength = 8;
@@ -30,4 +30,3 @@ namespace BookingSystem.Application.Validators
                 .Matches("[0-9]").WithMessage("Password must contain at least one digit.");
         }
     }
-}

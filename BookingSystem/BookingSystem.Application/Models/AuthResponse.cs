@@ -1,4 +1,4 @@
 ﻿
-namespace BookingSystem.Application.DTOs;
+namespace BookingSystem.Application.Models;
 
 public record AuthResponse(string JwtToken, Guid UserId, string Role);

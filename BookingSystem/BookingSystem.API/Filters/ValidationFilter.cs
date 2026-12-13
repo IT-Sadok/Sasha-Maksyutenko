@@ -1,30 +1,23 @@
 ﻿using FluentValidation;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace BookingSystem.API.Filters;
 
-public class ValidationFilter<T> : IAsyncActionFilter where T : class
+public class ValidationFilter<T> : IEndpointFilter where T : class
 {
-    private readonly IValidator<T> _validator;
-
-    public ValidationFilter(IValidator<T> validator)
+    public async ValueTask<object?> InvokeAsync(
+        EndpointFilterInvocationContext context, 
+        EndpointFilterDelegate next)
     {
-        _validator = validator;
-    }
-
-    public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
-    {
-        var argument = context.ActionArguments.Values.OfType<T>().FirstOrDefault();
+        var argument = context.Arguments.OfType<T>().FirstOrDefault();
         if (argument is not null)
         {
-            var result = await _validator.ValidateAsync(argument);
+            var validator = context.HttpContext.RequestServices.GetRequiredService<IValidator<T>>();
+            var result = await validator.ValidateAsync(argument);
             if (!result.IsValid)
             {
-                context.Result = new BadRequestObjectResult(result.Errors);
-                return;
+                return Results.BadRequest(result.Errors);
             }
         }
-        await next();
+        return await next(context);
     }
 }

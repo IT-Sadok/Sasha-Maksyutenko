@@ -1,12 +1,10 @@
 ﻿using BookingSystem.Domain.Entities;
 
-namespace BookingSystem.Application.Interfaces
+namespace BookingSystem.Application.Interfaces;
+
+public interface IApartmentRepository
 {
-    public interface IApartmentRepository
-    {
-        Task<Apartment> GetApartmentById(Guid apartmentId);
-        Task<IEnumerable<Apartment>> GetAll();
-        Task<IEnumerable<Apartment>> GetAvailableApartments(DateTime startDate, DateTime endDate);
-        Task<Apartment> AddApartment(Apartment apartment);
-    }
+    Task<Apartment?> GetApartmentByIdAsync(Guid apartmentId, CancellationToken cancellationToken = default);
+    Task<IEnumerable<Apartment>> GetAllAsync(DateTime? startDate = null, DateTime? endDate = null, CancellationToken cancellationToken = default);
+    Task<Apartment> AddApartmentAsync(Apartment apartment, CancellationToken cancellationToken = default);
 }
