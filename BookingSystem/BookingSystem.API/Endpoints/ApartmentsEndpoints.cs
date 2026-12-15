@@ -21,9 +21,9 @@ public static class ApartmentsEndpoints
             return Results.Ok(result);
         }).RequireAuthorization();
 
-        group.MapGet("/", async (DateTime? start, DateTime? end, IMediator mediator, CancellationToken cancellationToken) =>
+        group.MapGet("/", async (IMediator mediator, CancellationToken cancellationToken, DateTime? start = null, DateTime? end = null, int page = 1, int pageSize = 10) =>
         {
-            var apartments = await mediator.Send(new GetApartmentsQuery(start, end), cancellationToken);
+            var apartments = await mediator.Send(new GetApartmentsQuery(start, end, page, pageSize), cancellationToken);
             return Results.Ok(apartments);
         });
 

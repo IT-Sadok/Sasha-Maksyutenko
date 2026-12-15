@@ -6,11 +6,21 @@ using BookingSystem.Application.Mapping;
 namespace BookingSystem.Application.Features.Apartments.Queries.GetApartments;
 
 public class GetApartmentsQueryHandler(IApartmentRepository apartmentRepository)
-    : IRequestHandler<GetApartmentsQuery, IEnumerable<ApartmentModel>>
+    : IRequestHandler<GetApartmentsQuery, PagedResult<ApartmentModel>>
 {
-    public async Task<IEnumerable<ApartmentModel>> Handle(GetApartmentsQuery request, CancellationToken cancellationToken)
+    public async Task<PagedResult<ApartmentModel>> Handle(GetApartmentsQuery request, CancellationToken cancellationToken)
     {
-        var apartments = await apartmentRepository.GetAllAsync(request.Start, request.End, cancellationToken);
-        return apartments.Select(apartment => apartment.ToModel());
+        var result = await apartmentRepository.GetAllAsync(
+            request.Start,
+            request.End,
+            request.Page,
+            request.PageSize,
+            cancellationToken);
+
+        return new PagedResult<ApartmentModel>(
+            result.Items.Select(apartment => apartment.ToModel()),
+            result.TotalCount,
+            result.Page,
+            result.PageSize);
     }
 }

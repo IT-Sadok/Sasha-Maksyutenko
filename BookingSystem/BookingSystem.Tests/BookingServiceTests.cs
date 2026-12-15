@@ -2,7 +2,6 @@
 using BookingSystem.Application.Features.Bookings.Commands.CreateBooking;
 using BookingSystem.Application.Features.Bookings.Queries.GetMyBookings;
 using BookingSystem.Application.Interfaces;
-using BookingSystem.Application.Models;
 using BookingSystem.Domain.Entities;
 using Moq;
 using Shouldly;
@@ -22,7 +21,11 @@ namespace BookingSystem.Tests;
             _bookingRepositoryMock = new Mock<IBookingRepository>();
             _apartmentRepositoryMock = new Mock<IApartmentRepository>();
             _userContextServiceMock = new Mock<IUserContextService>();
-            _createBookingHandler = new CreateBookingCommandHandler(_bookingRepositoryMock.Object, _apartmentRepositoryMock.Object, _userContextServiceMock.Object);
+            _createBookingHandler = new CreateBookingCommandHandler(
+                _bookingRepositoryMock.Object,
+                _apartmentRepositoryMock.Object,
+                _userContextServiceMock.Object,
+                new Mock<IUnitOfWork>().Object);
             _getMyBookingsHandler = new GetMyBookingsQueryHandler(_bookingRepositoryMock.Object, _userContextServiceMock.Object);
         }
 
@@ -76,12 +79,14 @@ namespace BookingSystem.Tests;
                 },
             };
             _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "user1" });
-            _bookingRepositoryMock.Setup(x => x.GetBookingsByUserIdAsync(userId)).ReturnsAsync(bookings);
+            _bookingRepositoryMock
+                .Setup(x => x.GetBookingsByUserIdAsync(userId, 1, 10, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new PagedResult<Booking>(bookings, bookings.Count, 1, 10));
             //Act
             var result = await _getMyBookingsHandler.Handle(new GetMyBookingsQuery(), CancellationToken.None);
             //Assert
             result.ShouldNotBeNull();
-            result.Count().ShouldBe(1);
-            result.First().ApartmentName.ShouldBe("Test Apartment");
+            result.Items.Count().ShouldBe(1);
+            result.Items.First().ApartmentName.ShouldBe("Test Apartment");
         }
     }
