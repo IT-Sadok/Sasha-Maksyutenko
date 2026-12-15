@@ -1,4 +1,5 @@
 using BookingSystem.Application.Interfaces;
+using BookingSystem.Application.Models;
 using BookingSystem.Domain.Entities;
 using BookingSystem.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -17,12 +18,22 @@ public class BookingRepository(AppDbContext context) : IBookingRepository
         return booking;
     }
 
-    public async Task<IEnumerable<Booking>> GetBookingsByUserIdAsync(string userId, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<Booking>> GetBookingsByUserIdAsync(
+        string userId,
+        int page = 1,
+        int pageSize = 10,
+        CancellationToken cancellationToken = default)
     {
-        return await context.Bookings
+        var bookings = context.Bookings
             .Include(b => b.Apartment)
-            .Where(b => b.UserId == userId)
+            .Where(b => b.UserId == userId);
+        var totalCount = await bookings.CountAsync(cancellationToken);
+        var items = await bookings
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync(cancellationToken);
+
+        return new PagedResult<Booking>(items, totalCount, page, pageSize);
     }
 
     public async Task<bool> IsBookingAvailableAsync(Guid apartmentId, DateTime startDate, DateTime endDate, CancellationToken cancellationToken = default)

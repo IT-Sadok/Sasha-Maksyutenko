@@ -75,14 +75,16 @@ namespace BookingSystem.Tests;
                 new Apartment { Id = Guid.NewGuid(), Name = "Apartment 2", HostId = "host2", Status = ApartmentStatus.Unavailable, Price = 150, NumberOfRooms = 3 }
             };
             _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "host1" });
-            _apartmentRepositoryMock.Setup(x => x.GetAllAsync(null, null)).ReturnsAsync(apartments);
+            _apartmentRepositoryMock
+                .Setup(x => x.GetAllAsync(null, null, 1, 10, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new PagedResult<Apartment>(apartments, apartments.Count, 1, 10));
             
             //Act
             var result = await _getApartmentsHandler.Handle(new GetApartmentsQuery(), CancellationToken.None);
             
             //Assert
             result.ShouldNotBeNull();
-            result.Count().ShouldBe(2);
+            result.Items.Count().ShouldBe(2);
         }
 
         [Fact]

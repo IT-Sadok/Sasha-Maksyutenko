@@ -2,7 +2,6 @@
 using BookingSystem.Application.Features.Bookings.Commands.CreateBooking;
 using BookingSystem.Application.Features.Bookings.Queries.GetMyBookings;
 using MediatR;
-using System.Security.Claims;
 
 namespace BookingSystem.API.Endpoints;
 
@@ -20,9 +19,9 @@ public static class BookingsEndpoints
             return Results.Ok(result);
         });
 
-        group.MapGet("/", async (IMediator mediator, CancellationToken cancellationToken) =>
+        group.MapGet("/", async (IMediator mediator, CancellationToken cancellationToken, int page = 1, int pageSize = 10) =>
         {
-            var result = await mediator.Send(new GetMyBookingsQuery(), cancellationToken);
+            var result = await mediator.Send(new GetMyBookingsQuery(page, pageSize), cancellationToken);
             return Results.Ok(result);
         });
 
