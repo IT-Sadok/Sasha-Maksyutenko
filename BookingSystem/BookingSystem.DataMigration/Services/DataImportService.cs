@@ -1,5 +1,5 @@
-using BookingSystem.DataMigration.Models;
 using BookingSystem.Application.Interfaces;
+using BookingSystem.DataMigration.Models;
 using BookingSystem.Domain.Entities;
 using BookingSystem.Domain.Enums;
 using BookingSystem.Infrastructure.Data;
@@ -14,9 +14,9 @@ namespace BookingSystem.DataMigration.Services;
 public class DataImportService(
     AppDbContext context,
     UserManager<ApplicationUser> userManager,
+    IUnitOfWork unitOfWork,
     ILogger<DataImportService> logger,
-    IConfiguration configuration,
-    IUnitOfWork unitOfWork)
+    IConfiguration configuration)
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -32,6 +32,8 @@ public class DataImportService(
         var skippedUsers = 0;
         var skippedApartments = 0;
         using var stream = File.OpenRead(filePath);
+
+        await unitOfWork.BeginTransactionAsync();
 
         await foreach (var user in JsonSerializer.DeserializeAsyncEnumerable<UserImportModel>(stream, JsonOptions))
         {
@@ -107,7 +109,6 @@ public class DataImportService(
             }
         }
 
-        await unitOfWork.BeginTransactionAsync();
         await context.SaveChangesAsync();
         await unitOfWork.CommitAsync();
 
