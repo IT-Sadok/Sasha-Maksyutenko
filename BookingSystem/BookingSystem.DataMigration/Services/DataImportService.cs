@@ -1,5 +1,5 @@
-using BookingSystem.Application.Interfaces;
 using BookingSystem.DataMigration.Models;
+using BookingSystem.Application.Interfaces;
 using BookingSystem.Domain.Entities;
 using BookingSystem.Domain.Enums;
 using BookingSystem.Infrastructure.Data;
@@ -14,9 +14,9 @@ namespace BookingSystem.DataMigration.Services;
 public class DataImportService(
     AppDbContext context,
     UserManager<ApplicationUser> userManager,
-    IUnitOfWork unitOfWork,
     ILogger<DataImportService> logger,
-    IConfiguration configuration)
+    IConfiguration configuration,
+    IUnitOfWork unitOfWork)
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -102,9 +102,7 @@ public class DataImportService(
             }
             if ((userCount + skippedUsers) % _batchSize == 0)
             {
-                await unitOfWork.BeginTransactionAsync();
                 await context.SaveChangesAsync();
-                await unitOfWork.CommitAsync();
                 logger.LogInformation("Processed {Count} users...", userCount + skippedUsers);
             }
         }

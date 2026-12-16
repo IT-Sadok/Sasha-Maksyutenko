@@ -13,7 +13,7 @@ var host = Host.CreateDefaultBuilder(args)
     .ConfigureAppConfiguration((context, config) =>
     {
         config.SetBasePath(AppContext.BaseDirectory);
-        config.AddJsonFile("appsettings.json", optional: false);
+        config.AddJsonFile("appSettings.json", optional: false);
     })
     .ConfigureServices((context, services) =>
     {
