@@ -1,118 +1,126 @@
-﻿
 using BookingSystem.DataMigration.Models;
 using BookingSystem.Domain.Entities;
 using BookingSystem.Domain.Enums;
 using BookingSystem.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using System.Text.Json;
 
-namespace BookingSystem.DataMigration.Services
+namespace BookingSystem.DataMigration.Services;
+
+public class DataImportService
 {
-    public class DataImportService
+    private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        private readonly AppDbContext _context;
-        private readonly UserManager<ApplicationUser> _userManager;
-        public DataImportService(AppDbContext context, UserManager<ApplicationUser>userManager)
+        PropertyNameCaseInsensitive = true
+    };
+
+    private readonly AppDbContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ILogger<DataImportService> _logger;
+    private readonly int _batchSize;
+
+    public DataImportService(
+        AppDbContext context,
+        UserManager<ApplicationUser> userManager,
+        ILogger<DataImportService> logger,
+        IConfiguration configuration)
+    {
+        _context = context;
+        _userManager = userManager;
+        _logger = logger;
+        _batchSize = configuration.GetValue<int>("Import:BatchSize", 100);
+    }
+
+    public async Task ImportAsync(string filePath)
+    {
+        var userCount = 0;
+        var apartmentCount = 0;
+        var skippedUsers = 0;
+        var skippedApartments = 0;
+        using var stream = File.OpenRead(filePath);
+
+        await foreach (var user in JsonSerializer.DeserializeAsyncEnumerable<UserImportModel>(stream, JsonOptions))
         {
-            _context = context;
-            _userManager = userManager;
-        }
-        public async Task ImportAsync(string filePath)
-        {
-            const int batchSize = 100;
-            var userCount = 0;
-            var apartmentCount = 0;
-            var skippedUsers = 0;
-            var skippedApartments = 0;
-            using var stream = File.OpenRead(filePath);
-            var options = new JsonSerializerOptions
+            if (user is null) continue;
+            var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.ExternalId == user.Id);
+            if (existingUser != null)
             {
-                PropertyNameCaseInsensitive = true
-            };
-            await foreach(var user in JsonSerializer.DeserializeAsyncEnumerable<UserImportModel>(stream,options))
-            {
-                if (user is null) continue;
-                var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.ExternalId == user.Id);
-                if(existingUser!=null)
+                skippedUsers++;
+                foreach (var apt in user.Apartments)
                 {
-                    skippedUsers++;
-                    foreach(var apt in user.Apartments)
+                    var existingApt = await _context.Apartments.AnyAsync(a => a.ExternalId == apt.Id);
+                    if (existingApt)
                     {
-                        var existingApt = await _context.Apartments.AnyAsync(a => a.ExternalId == apt.Id);
-                        if(existingApt)
-                        {
-                            skippedApartments++;
-                            continue;
-                        }
-                        _context.Apartments.Add(new Apartment
-                        {
-                            Id = Guid.NewGuid(),
-                            ExternalId=apt.Id,
-                            Name=apt.Name,
-                            Price=apt.Price,
-                            NumberOfRooms=apt.NumberOfRooms,
-                            HostId=existingUser.Id,
-                            Status = ApartmentStatus.Available
-                        });
-                        apartmentCount++;
-                    }
-                }
-                else
-                {
-                    var appUser = new ApplicationUser
-                    {
-                        ExternalId = user.Id,
-                        Name = user.Name,
-                        UserName = user.Email,
-                        Email = user.Email
-                    };
-                    var result = await _userManager.CreateAsync(appUser, user.Password);
-                    if(!result.Succeeded)
-                    {
-                        Console.WriteLine($"Failed to create user {user.Email}:{string.Join(", ", result.Errors.Select(e => e.Description))}");
+                        skippedApartments++;
                         continue;
                     }
-                    await _userManager.AddToRoleAsync(appUser, user.Role);
-                    userCount++;
-                    foreach(var apt in user.Apartments)
+                    _context.Apartments.Add(new Apartment
                     {
-                        var existingApt = await _context.Apartments.AnyAsync(a => a.ExternalId == apt.Id);
-                        if(existingApt)
-                        {
-                            skippedApartments++;
-                            continue;
-                        }
-                        _context.Apartments.Add(new Apartment
-                        {
-                            Id = Guid.NewGuid(),
-                            ExternalId = apt.Id,
-                            Name = apt.Name,
-                            Price = apt.Price,
-                            NumberOfRooms = apt.NumberOfRooms,
-                            HostId = appUser.Id,
-                            Status = ApartmentStatus.Available
-                        });
-                        apartmentCount++;
-                    }
-                }
-                if ((userCount + skippedUsers) % batchSize == 0)
-                {
-                    await using var transaction = await _context.Database.BeginTransactionAsync();
-                    await _context.SaveChangesAsync();
-                    await transaction.CommitAsync();
-                    Console.WriteLine($"Processed {userCount + skippedUsers} users...");
+                        Id = Guid.NewGuid(),
+                        ExternalId = apt.Id,
+                        Name = apt.Name,
+                        Price = apt.Price,
+                        NumberOfRooms = apt.NumberOfRooms,
+                        HostId = existingUser.Id,
+                        Status = ApartmentStatus.Available
+                    });
+                    apartmentCount++;
                 }
             }
-
-            // Save remaining
-            await using var finalTransaction = await _context.Database.BeginTransactionAsync();
-            await _context.SaveChangesAsync();
-            await finalTransaction.CommitAsync();
-
-            Console.WriteLine($"Import complete!");
-            Console.WriteLine($"Users created: {userCount}, skipped: {skippedUsers}");
-            Console.WriteLine($"Apartments created: {apartmentCount}, skipped: {skippedApartments}");
+            else
+            {
+                var appUser = new ApplicationUser
+                {
+                    ExternalId = user.Id,
+                    Name = user.Name,
+                    UserName = user.Email,
+                    Email = user.Email
+                };
+                var result = await _userManager.CreateAsync(appUser, user.Password);
+                if (!result.Succeeded)
+                {
+                    _logger.LogWarning("Failed to create user {Email}: {Errors}",
+                        user.Email, string.Join(", ", result.Errors.Select(e => e.Description)));
+                    continue;
+                }
+                await _userManager.AddToRoleAsync(appUser, user.Role);
+                userCount++;
+                foreach (var apt in user.Apartments)
+                {
+                    var existingApt = await _context.Apartments.AnyAsync(a => a.ExternalId == apt.Id);
+                    if (existingApt)
+                    {
+                        skippedApartments++;
+                        continue;
+                    }
+                    _context.Apartments.Add(new Apartment
+                    {
+                        Id = Guid.NewGuid(),
+                        ExternalId = apt.Id,
+                        Name = apt.Name,
+                        Price = apt.Price,
+                        NumberOfRooms = apt.NumberOfRooms,
+                        HostId = appUser.Id,
+                        Status = ApartmentStatus.Available
+                    });
+                    apartmentCount++;
+                }
+            }
+            if ((userCount + skippedUsers) % _batchSize == 0)
+            {
+                await _context.SaveChangesAsync();
+                _logger.LogInformation("Processed {Count} users...", userCount + skippedUsers);
+            }
         }
+
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Import complete! Users created: {Created}, skipped: {Skipped}",
+            userCount, skippedUsers);
+        _logger.LogInformation("Apartments created: {Created}, skipped: {Skipped}",
+            apartmentCount, skippedApartments);
     }
 }

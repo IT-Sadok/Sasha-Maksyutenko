@@ -1,4 +1,3 @@
-﻿using BookingSystem.DataMigration.Models;
 using BookingSystem.DataMigration.Services;
 using BookingSystem.Domain.Entities;
 using BookingSystem.Infrastructure.Data;
@@ -7,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using System.Text.Json;
 
 var host = Host.CreateDefaultBuilder(args)
     .ConfigureAppConfiguration((context, config) =>
