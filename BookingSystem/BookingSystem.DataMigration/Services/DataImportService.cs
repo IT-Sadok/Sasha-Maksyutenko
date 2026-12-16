@@ -1,3 +1,4 @@
+using BookingSystem.Application.Interfaces;
 using BookingSystem.DataMigration.Models;
 using BookingSystem.Domain.Entities;
 using BookingSystem.Domain.Enums;
@@ -19,17 +20,20 @@ public class DataImportService
 
     private readonly AppDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<DataImportService> _logger;
     private readonly int _batchSize;
 
     public DataImportService(
         AppDbContext context,
         UserManager<ApplicationUser> userManager,
+        IUnitOfWork unitOfWork,
         ILogger<DataImportService> logger,
         IConfiguration configuration)
     {
         _context = context;
         _userManager = userManager;
+        _unitOfWork = unitOfWork;
         _logger = logger;
         _batchSize = configuration.GetValue<int>("Import:BatchSize", 100);
     }
@@ -111,12 +115,16 @@ public class DataImportService
             }
             if ((userCount + skippedUsers) % _batchSize == 0)
             {
+                await _unitOfWork.BeginTransactionAsync();
                 await _context.SaveChangesAsync();
+                await _unitOfWork.CommitAsync();
                 _logger.LogInformation("Processed {Count} users...", userCount + skippedUsers);
             }
         }
 
+        await _unitOfWork.BeginTransactionAsync();
         await _context.SaveChangesAsync();
+        await _unitOfWork.CommitAsync();
 
         _logger.LogInformation("Import complete! Users created: {Created}, skipped: {Skipped}",
             userCount, skippedUsers);

@@ -1,6 +1,8 @@
+using BookingSystem.Application.Interfaces;
 using BookingSystem.DataMigration.Services;
 using BookingSystem.Domain.Entities;
 using BookingSystem.Infrastructure.Data;
+using BookingSystem.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -20,6 +22,7 @@ var host = Host.CreateDefaultBuilder(args)
         services.AddIdentityCore<ApplicationUser>()
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<AppDbContext>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<DataImportService>();
     })
     .Build();
