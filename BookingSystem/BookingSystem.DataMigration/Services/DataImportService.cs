@@ -11,32 +11,19 @@ using System.Text.Json;
 
 namespace BookingSystem.DataMigration.Services;
 
-public class DataImportService
+public class DataImportService(
+    AppDbContext context,
+    UserManager<ApplicationUser> userManager,
+    IUnitOfWork unitOfWork,
+    ILogger<DataImportService> logger,
+    IConfiguration configuration)
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true
     };
 
-    private readonly AppDbContext _context;
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ILogger<DataImportService> _logger;
-    private readonly int _batchSize;
-
-    public DataImportService(
-        AppDbContext context,
-        UserManager<ApplicationUser> userManager,
-        IUnitOfWork unitOfWork,
-        ILogger<DataImportService> logger,
-        IConfiguration configuration)
-    {
-        _context = context;
-        _userManager = userManager;
-        _unitOfWork = unitOfWork;
-        _logger = logger;
-        _batchSize = configuration.GetValue<int>("Import:BatchSize", 100);
-    }
+    private readonly int _batchSize = configuration.GetValue<int>("Import:BatchSize", 100);
 
     public async Task ImportAsync(string filePath)
     {
@@ -49,19 +36,19 @@ public class DataImportService
         await foreach (var user in JsonSerializer.DeserializeAsyncEnumerable<UserImportModel>(stream, JsonOptions))
         {
             if (user is null) continue;
-            var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.ExternalId == user.Id);
+            var existingUser = await context.Users.FirstOrDefaultAsync(u => u.ExternalId == user.Id);
             if (existingUser != null)
             {
                 skippedUsers++;
                 foreach (var apt in user.Apartments)
                 {
-                    var existingApt = await _context.Apartments.AnyAsync(a => a.ExternalId == apt.Id);
+                    var existingApt = await context.Apartments.AnyAsync(a => a.ExternalId == apt.Id);
                     if (existingApt)
                     {
                         skippedApartments++;
                         continue;
                     }
-                    _context.Apartments.Add(new Apartment
+                    context.Apartments.Add(new Apartment
                     {
                         Id = Guid.NewGuid(),
                         ExternalId = apt.Id,
@@ -83,24 +70,24 @@ public class DataImportService
                     UserName = user.Email,
                     Email = user.Email
                 };
-                var result = await _userManager.CreateAsync(appUser, user.Password);
+                var result = await userManager.CreateAsync(appUser, user.Password);
                 if (!result.Succeeded)
                 {
-                    _logger.LogWarning("Failed to create user {Email}: {Errors}",
+                    logger.LogWarning("Failed to create user {Email}: {Errors}",
                         user.Email, string.Join(", ", result.Errors.Select(e => e.Description)));
                     continue;
                 }
-                await _userManager.AddToRoleAsync(appUser, user.Role);
+                await userManager.AddToRoleAsync(appUser, user.Role);
                 userCount++;
                 foreach (var apt in user.Apartments)
                 {
-                    var existingApt = await _context.Apartments.AnyAsync(a => a.ExternalId == apt.Id);
+                    var existingApt = await context.Apartments.AnyAsync(a => a.ExternalId == apt.Id);
                     if (existingApt)
                     {
                         skippedApartments++;
                         continue;
                     }
-                    _context.Apartments.Add(new Apartment
+                    context.Apartments.Add(new Apartment
                     {
                         Id = Guid.NewGuid(),
                         ExternalId = apt.Id,
@@ -115,20 +102,20 @@ public class DataImportService
             }
             if ((userCount + skippedUsers) % _batchSize == 0)
             {
-                await _unitOfWork.BeginTransactionAsync();
-                await _context.SaveChangesAsync();
-                await _unitOfWork.CommitAsync();
-                _logger.LogInformation("Processed {Count} users...", userCount + skippedUsers);
+                await unitOfWork.BeginTransactionAsync();
+                await context.SaveChangesAsync();
+                await unitOfWork.CommitAsync();
+                logger.LogInformation("Processed {Count} users...", userCount + skippedUsers);
             }
         }
 
-        await _unitOfWork.BeginTransactionAsync();
-        await _context.SaveChangesAsync();
-        await _unitOfWork.CommitAsync();
+        await unitOfWork.BeginTransactionAsync();
+        await context.SaveChangesAsync();
+        await unitOfWork.CommitAsync();
 
-        _logger.LogInformation("Import complete! Users created: {Created}, skipped: {Skipped}",
+        logger.LogInformation("Import complete! Users created: {Created}, skipped: {Skipped}",
             userCount, skippedUsers);
-        _logger.LogInformation("Apartments created: {Created}, skipped: {Skipped}",
+        logger.LogInformation("Apartments created: {Created}, skipped: {Skipped}",
             apartmentCount, skippedApartments);
     }
 }
