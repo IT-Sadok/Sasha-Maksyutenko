@@ -68,15 +68,12 @@ namespace BookingSystem.DataMigration.Services
                         Email = user.Email
                     };
                     var result = await _userManager.CreateAsync(appUser, user.Password);
-                    if (result.Succeeded)
-                    {
-                        await _userManager.AddToRoleAsync(appUser, user.Role);
-                    }
                     if(!result.Succeeded)
                     {
                         Console.WriteLine($"Failed to create user {user.Email}:{string.Join(", ", result.Errors.Select(e => e.Description))}");
                         continue;
                     }
+                    await _userManager.AddToRoleAsync(appUser, user.Role);
                     userCount++;
                     foreach(var apt in user.Apartments)
                     {
