@@ -31,6 +31,18 @@ public class DataImportService(
         var apartmentCount = 0;
         var skippedUsers = 0;
         var skippedApartments = 0;
+        var processedUserIds = new HashSet<string>();
+        var processedApartmentIds = new HashSet<string>();
+
+        var existingUsers = await context.Users
+            .Where(u => u.ExternalId != null)
+            .ToDictionaryAsync(u => u.ExternalId!, u => u.Id);
+
+        var existingApartmentIds = await context.Apartments
+            .Where(a => a.ExternalId != null)
+            .Select(a => a.ExternalId!)
+            .ToHashSetAsync();
+
         using var stream = File.OpenRead(filePath);
 
         await unitOfWork.BeginTransactionAsync();
@@ -38,14 +50,18 @@ public class DataImportService(
         await foreach (var user in JsonSerializer.DeserializeAsyncEnumerable<UserImportModel>(stream, JsonOptions))
         {
             if (user is null) continue;
-            var existingUser = await context.Users.FirstOrDefaultAsync(u => u.ExternalId == user.Id);
-            if (existingUser != null)
+            if (processedUserIds.Contains(user.Id))
             {
+                skippedUsers++;
+                continue;
+            }
+            if (existingUsers.TryGetValue(user.Id, out var existingUserId))
+            {
+                processedUserIds.Add(user.Id);
                 skippedUsers++;
                 foreach (var apt in user.Apartments)
                 {
-                    var existingApt = await context.Apartments.AnyAsync(a => a.ExternalId == apt.Id);
-                    if (existingApt)
+                    if (processedApartmentIds.Contains(apt.Id) || existingApartmentIds.Contains(apt.Id))
                     {
                         skippedApartments++;
                         continue;
@@ -57,9 +73,10 @@ public class DataImportService(
                         Name = apt.Name,
                         Price = apt.Price,
                         NumberOfRooms = apt.NumberOfRooms,
-                        HostId = existingUser.Id,
+                        HostId = existingUserId,
                         Status = ApartmentStatus.Available
                     });
+                    processedApartmentIds.Add(apt.Id);
                     apartmentCount++;
                 }
             }
@@ -79,12 +96,12 @@ public class DataImportService(
                         user.Email, string.Join(", ", result.Errors.Select(e => e.Description)));
                     continue;
                 }
+                processedUserIds.Add(user.Id);
                 await userManager.AddToRoleAsync(appUser, user.Role);
                 userCount++;
                 foreach (var apt in user.Apartments)
                 {
-                    var existingApt = await context.Apartments.AnyAsync(a => a.ExternalId == apt.Id);
-                    if (existingApt)
+                    if (processedApartmentIds.Contains(apt.Id) || existingApartmentIds.Contains(apt.Id))
                     {
                         skippedApartments++;
                         continue;
@@ -99,17 +116,20 @@ public class DataImportService(
                         HostId = appUser.Id,
                         Status = ApartmentStatus.Available
                     });
+                    processedApartmentIds.Add(apt.Id);
                     apartmentCount++;
                 }
             }
             if ((userCount + skippedUsers) % _batchSize == 0)
             {
                 await context.SaveChangesAsync();
+                context.ChangeTracker.Clear();
                 logger.LogInformation("Processed {Count} users...", userCount + skippedUsers);
             }
         }
 
         await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
         await unitOfWork.CommitAsync();
 
         logger.LogInformation("Import complete! Users created: {Created}, skipped: {Skipped}",
