@@ -1,4 +1,5 @@
 using BookingSystem.Application.Interfaces;
+using BookingSystem.DataMigration.Interfaces;
 using BookingSystem.DataMigration.Models;
 using BookingSystem.Domain.Entities;
 using BookingSystem.Domain.Enums;
@@ -16,7 +17,7 @@ public class DataImportService(
     UserManager<ApplicationUser> userManager,
     IUnitOfWork unitOfWork,
     ILogger<DataImportService> logger,
-    IConfiguration configuration)
+    IConfiguration configuration):IDataImportService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

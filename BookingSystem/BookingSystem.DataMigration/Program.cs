@@ -1,10 +1,6 @@
-using BookingSystem.Application.Interfaces;
-using BookingSystem.DataMigration.Services;
-using BookingSystem.Domain.Entities;
-using BookingSystem.Infrastructure.Data;
-using BookingSystem.Infrastructure.Repositories;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+using BookingSystem.DataMigration.Extensions;
+using BookingSystem.DataMigration.Interfaces;
+using BookingSystem.Infrastructure.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -17,18 +13,14 @@ var host = Host.CreateDefaultBuilder(args)
     })
     .ConfigureServices((context, services) =>
     {
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(context.Configuration.GetConnectionString("DefaultConnection")));
-        services.AddIdentityCore<ApplicationUser>()
-            .AddRoles<IdentityRole>()
-            .AddEntityFrameworkStores<AppDbContext>();
-        services.AddScoped<IUnitOfWork, UnitOfWork>();
-        services.AddScoped<DataImportService>();
+        services.AddInfrastructure(context.Configuration);
+        services.AddDataMigrationIdentity();
+        services.AddDataMigrationServices();
     })
     .Build();
 
 var scope = host.Services.CreateScope();
-var importService = scope.ServiceProvider.GetRequiredService<DataImportService>();
+var importService = scope.ServiceProvider.GetRequiredService<IDataImportService>();
 
 var filePath = args.Length > 0 ? args[0] : "Data/seed-data.json";
 await importService.ImportAsync(filePath);
