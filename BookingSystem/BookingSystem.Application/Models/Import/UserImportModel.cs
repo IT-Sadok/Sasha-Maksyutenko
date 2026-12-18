@@ -1,4 +1,4 @@
-namespace BookingSystem.DataMigration.Models;
+namespace BookingSystem.Application.Models;
 
 public class UserImportModel
 {
