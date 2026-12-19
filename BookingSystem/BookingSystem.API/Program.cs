@@ -53,7 +53,6 @@ builder.Services.AddProblemDetails();
 builder.Services.AddMediatR(cfg =>
     cfg.RegisterServicesFromAssembly(typeof(RegisterCommand).Assembly));
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddSingleton<ImportStatusService>();
 builder.Services.AddHostedService<DataImportBackgroundService>();
 var app = builder.Build();
 

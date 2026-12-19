@@ -12,8 +12,7 @@ namespace BookingSystem.API.Services;
 public class DataImportBackgroundService(
     IServiceScopeFactory serviceScopeFactory,
     IConfiguration configuration,
-    ILogger<DataImportBackgroundService> logger,
-    ImportStatusService importStatusService) : BackgroundService
+    ILogger<DataImportBackgroundService> logger) : BackgroundService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -48,7 +47,7 @@ public class DataImportBackgroundService(
         var processedApartmentIds = new HashSet<string>();
         HashSet<string> existingApartmentIds = [];
 
-        importStatusService.IsImporting = true;
+        await SetImportStatusAsync(context, true, cancellationToken);
         try
         {
             var existingUsers = await context.Users
@@ -153,7 +152,9 @@ public class DataImportBackgroundService(
         }
         finally
         {
-            importStatusService.IsImporting = false;
+            using var statusScope = serviceScopeFactory.CreateScope();
+            var statusContext = statusScope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await SetImportStatusAsync(statusContext, false, CancellationToken.None);
         }
 
         void AddApartmentIfNew(ApartmentImportModel apartment, string hostId)
@@ -176,6 +177,26 @@ public class DataImportBackgroundService(
             });
             processedApartmentIds.Add(apartment.Id);
             apartmentCount++;
+        }
+
+        static async Task SetImportStatusAsync(
+            AppDbContext context,
+            bool isImporting,
+            CancellationToken cancellationToken)
+        {
+            var importStatus = await context.ImportStatuses
+                .SingleOrDefaultAsync(status => status.Id == 1, cancellationToken);
+
+            if (importStatus is null)
+            {
+                importStatus = new ImportStatus { Id = 1 };
+                context.ImportStatuses.Add(importStatus);
+            }
+
+            importStatus.IsImporting = isImporting;
+            importStatus.LastUpdated = DateTime.UtcNow;
+            await context.SaveChangesAsync(cancellationToken);
+            context.ChangeTracker.Clear();
         }
     }
 }
