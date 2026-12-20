@@ -13,4 +13,5 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     }
     public DbSet<Apartment> Apartments { get; set; }
     public DbSet<Booking> Bookings { get; set; }
+    public DbSet<ImportStatus> ImportStatuses { get; set; }
 }

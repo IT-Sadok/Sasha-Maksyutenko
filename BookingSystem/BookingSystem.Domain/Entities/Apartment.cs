@@ -1,5 +1,3 @@
-﻿
-
 using BookingSystem.Domain.Enums;
 
 namespace BookingSystem.Domain.Entities;
@@ -12,5 +10,5 @@ public class Apartment
     public ApartmentStatus Status { get; set; }
     public decimal Price { get; set; }
     public int NumberOfRooms { get; set; }
-
+    public string? ExternalId { get; set; }
 }
