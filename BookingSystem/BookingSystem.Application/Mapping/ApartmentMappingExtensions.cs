@@ -11,10 +11,10 @@ public static class ApartmentMappingExtensions
         {
             Id = apartment.Id,
             Name = apartment.Name,
-            HostId = apartment.HostId,
             Status = apartment.Status,
             Price = apartment.Price,
-            NumberOfRooms = apartment.NumberOfRooms
+            NumberOfRooms = apartment.NumberOfRooms,
+            Metadata = apartment.Metadata
         };
     }
 }

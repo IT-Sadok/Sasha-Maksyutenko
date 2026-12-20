@@ -11,4 +11,5 @@ public class Apartment
     public decimal Price { get; set; }
     public int NumberOfRooms { get; set; }
     public string? ExternalId { get; set; }
+    public string? Metadata { get; set; }
 }

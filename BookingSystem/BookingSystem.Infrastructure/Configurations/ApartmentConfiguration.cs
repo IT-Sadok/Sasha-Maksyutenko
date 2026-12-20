@@ -20,6 +20,9 @@ public class ApartmentConfiguration : IEntityTypeConfiguration<Apartment>
         builder.Property(a => a.Price)
             .HasPrecision(18, 2);
 
+        builder.Property(a => a.Metadata)
+            .HasColumnType("jsonb");
+
         builder.HasIndex(a => a.HostId);
     }
 }
