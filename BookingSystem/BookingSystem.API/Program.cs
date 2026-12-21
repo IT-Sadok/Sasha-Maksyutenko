@@ -59,5 +59,6 @@ app.UseAuthorization();
 app.MapAuthEndpoints(); 
 app.MapApartmentsEndpoints(); 
 app.MapBookingsEndpoints();
+app.MapStatisticsEndpoints();
 await app.SeedRolesAsync();
 app.Run();
