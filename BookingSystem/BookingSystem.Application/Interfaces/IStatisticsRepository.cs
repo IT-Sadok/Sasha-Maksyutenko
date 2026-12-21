@@ -1,5 +1,4 @@
 ﻿
-
 using BookingSystem.Application.Models;
 
 namespace BookingSystem.Application.Interfaces;
