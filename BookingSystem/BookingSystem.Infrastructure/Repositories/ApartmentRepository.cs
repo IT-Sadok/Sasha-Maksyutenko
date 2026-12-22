@@ -10,8 +10,21 @@ public class ApartmentRepository(AppDbContext context) : IApartmentRepository
 {
     public async Task<Apartment> AddApartmentAsync(Apartment apartment, CancellationToken cancellationToken = default)
     {
-        apartment.Id = Guid.NewGuid();
+        if (apartment.Id == Guid.Empty)
+        {
+            apartment.Id = Guid.NewGuid();
+        }
+
         context.Apartments.Add(apartment);
+        await context.SaveChangesAsync(cancellationToken);
+        return apartment;
+    }
+
+    public async Task<Apartment> UpdateApartmentAsync(
+        Apartment apartment,
+        CancellationToken cancellationToken = default)
+    {
+        context.Apartments.Update(apartment);
         await context.SaveChangesAsync(cancellationToken);
         return apartment;
     }
