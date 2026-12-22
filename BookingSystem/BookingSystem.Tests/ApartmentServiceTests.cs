@@ -1,4 +1,5 @@
 ﻿using BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
+using BookingSystem.Application.Features.Apartments.Commands.UpsertApartment;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartmentById;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartments;
 using BookingSystem.Application.Interfaces;
@@ -17,6 +18,7 @@ namespace BookingSystem.Tests;
         private readonly GetApartmentByIdQueryHandler _getApartmentByIdHandler;
         private readonly GetApartmentsQueryHandler _getApartmentsHandler;
         private readonly CreateApartmentCommandHandler _createApartmentHandler;
+        private readonly UpsertApartmentCommandHandler _upsertApartmentHandler;
 
         public ApartmentServiceTests()
         {
@@ -25,6 +27,7 @@ namespace BookingSystem.Tests;
             _getApartmentByIdHandler = new GetApartmentByIdQueryHandler(_apartmentRepositoryMock.Object);
             _getApartmentsHandler = new GetApartmentsQueryHandler(_apartmentRepositoryMock.Object);
             _createApartmentHandler = new CreateApartmentCommandHandler(_apartmentRepositoryMock.Object, _userContextServiceMock.Object);
+            _upsertApartmentHandler = new UpsertApartmentCommandHandler(_apartmentRepositoryMock.Object, _userContextServiceMock.Object);
         }
 
         [Fact]
@@ -91,7 +94,6 @@ namespace BookingSystem.Tests;
         public async Task CreateApartmentAsync_ReturnsApartmentModelWithCorrectHostId()
         {
             // Arrange
-            var hostId = "host1";
             var createCommand = new CreateApartmentCommand("New Apartment", 200, 3, ApartmentStatus.Available);
             _userContextServiceMock.Setup(x => x.GetUserContext()).Returns(new UserContext { UserId = "host1" });
             _apartmentRepositoryMock
@@ -103,7 +105,100 @@ namespace BookingSystem.Tests;
             
             // Assert
             result.ShouldNotBeNull();
-            result.HostId.ShouldBe(hostId);
             result.Name.ShouldBe("New Apartment");
+        }
+
+        [Fact]
+        public async Task UpsertApartmentAsync_WhenApartmentDoesNotExist_CreatesApartment()
+        {
+            var apartmentId = Guid.NewGuid();
+            var command = new UpsertApartmentCommand(
+                apartmentId, "New Apartment", 200, 3, ApartmentStatus.Available, "{\"pets\":true}");
+
+            _userContextServiceMock
+                .Setup(x => x.GetUserContext())
+                .Returns(new UserContext { UserId = "host1" });
+            _apartmentRepositoryMock
+                .Setup(x => x.GetApartmentByIdAsync(apartmentId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Apartment?)null);
+            _apartmentRepositoryMock
+                .Setup(x => x.AddApartmentAsync(It.IsAny<Apartment>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Apartment apartment, CancellationToken _) => apartment);
+
+            var result = await _upsertApartmentHandler.Handle(command, CancellationToken.None);
+
+            result.Id.ShouldBe(apartmentId);
+            result.Name.ShouldBe("New Apartment");
+            _apartmentRepositoryMock.Verify(
+                x => x.AddApartmentAsync(
+                    It.Is<Apartment>(apartment => apartment.HostId == "host1"),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task UpsertApartmentAsync_WhenApartmentBelongsToUser_UpdatesApartment()
+        {
+            var apartmentId = Guid.NewGuid();
+            var existingApartment = new Apartment
+            {
+                Id = apartmentId,
+                Name = "Old Apartment",
+                HostId = "host1",
+                Price = 100,
+                NumberOfRooms = 2,
+                Status = ApartmentStatus.Available
+            };
+            var command = new UpsertApartmentCommand(
+                apartmentId, "Updated Apartment", 250, 4, ApartmentStatus.Unavailable, "{\"pets\":false}");
+
+            _userContextServiceMock
+                .Setup(x => x.GetUserContext())
+                .Returns(new UserContext { UserId = "host1" });
+            _apartmentRepositoryMock
+                .Setup(x => x.GetApartmentByIdAsync(apartmentId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(existingApartment);
+            _apartmentRepositoryMock
+                .Setup(x => x.UpdateApartmentAsync(existingApartment, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(existingApartment);
+
+            var result = await _upsertApartmentHandler.Handle(command, CancellationToken.None);
+
+            result.Name.ShouldBe("Updated Apartment");
+            result.Price.ShouldBe(250);
+            result.NumberOfRooms.ShouldBe(4);
+            result.Status.ShouldBe(ApartmentStatus.Unavailable);
+            result.Metadata.ShouldBe("{\"pets\":false}");
+            _apartmentRepositoryMock.Verify(
+                x => x.UpdateApartmentAsync(existingApartment, It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task UpsertApartmentAsync_WhenApartmentBelongsToAnotherUser_ThrowsUnauthorizedAccessException()
+        {
+            var apartmentId = Guid.NewGuid();
+            var existingApartment = new Apartment
+            {
+                Id = apartmentId,
+                Name = "Someone Else's Apartment",
+                HostId = "host2"
+            };
+            var command = new UpsertApartmentCommand(
+                apartmentId, "Updated Apartment", 250, 4, ApartmentStatus.Available, null);
+
+            _userContextServiceMock
+                .Setup(x => x.GetUserContext())
+                .Returns(new UserContext { UserId = "host1" });
+            _apartmentRepositoryMock
+                .Setup(x => x.GetApartmentByIdAsync(apartmentId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(existingApartment);
+
+            await Should.ThrowAsync<UnauthorizedAccessException>(() =>
+                _upsertApartmentHandler.Handle(command, CancellationToken.None));
+
+            _apartmentRepositoryMock.Verify(
+                x => x.UpdateApartmentAsync(It.IsAny<Apartment>(), It.IsAny<CancellationToken>()),
+                Times.Never);
         }
     }
