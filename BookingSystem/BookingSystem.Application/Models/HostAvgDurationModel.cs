@@ -1,3 +1,3 @@
 namespace BookingSystem.Application.Models;
 
-public record HostAvgDurationModel(string HostId, double AvgDurationDays);
+public record HostAvgDurationModel(string HostId, decimal AvgDurationDays);

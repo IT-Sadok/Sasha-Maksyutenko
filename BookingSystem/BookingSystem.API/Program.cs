@@ -10,8 +10,6 @@ using BookingSystem.Application.Validators;
 using BookingSystem.Domain.Entities;
 using BookingSystem.Infrastructure.Data;
 using BookingSystem.Infrastructure.Extensions;
-using BookingSystem.Infrastructure.Repositories;
-using BookingSystem.Infrastructure.Services;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -24,6 +22,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>();
 builder.Services.AddJwtAuthentication(builder.Configuration);
+builder.Services.AddAuthorization();
 builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -59,8 +58,8 @@ app.UseMiddleware<ImportStatusMiddleware>();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapAuthEndpoints(); 
-app.MapApartmentsEndpoints(); 
+app.MapAuthEndpoints();
+app.MapApartmentsEndpoints();
 app.MapBookingsEndpoints();
 app.MapStatisticsEndpoints();
 await app.SeedRolesAsync();

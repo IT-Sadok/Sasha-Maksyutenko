@@ -1,3 +1,3 @@
 namespace BookingSystem.Application.Models;
 
-public record PriceQuantilesModel(decimal Q1, decimal Median, decimal Q3);
+public record PriceQuantilesModel(double Q1, double Median, double Q3);
