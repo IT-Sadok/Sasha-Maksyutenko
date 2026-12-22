@@ -7,9 +7,9 @@ using MediatR;
 namespace BookingSystem.Application.Features.Statistics.Queries.GetRevenueByHost;
 
 public class GetRevenueByHostQueryHandler(IStatisticsRepository statisticsRepository)
-    : IRequestHandler<GetRevenueByHostQuery, IEnumerable<HostRevenueModel>>
+    : IRequestHandler<GetRevenueByHostQuery, IReadOnlyCollection<HostRevenueModel>>
 {
-    public async Task<IEnumerable<HostRevenueModel>> Handle(
+    public async Task<IReadOnlyCollection<HostRevenueModel>> Handle(
         GetRevenueByHostQuery request,
         CancellationToken cancellationToken)
     {

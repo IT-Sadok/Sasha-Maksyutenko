@@ -4,4 +4,4 @@ using MediatR;
 
 namespace BookingSystem.Application.Features.Statistics.Queries.GetBookingCountByHost;
 
-public record GetBookingCountByHostQuery : IRequest<IEnumerable<HostBookingCountModel>>;
+public record GetBookingCountByHostQuery : IRequest<IReadOnlyCollection<HostBookingCountModel>>;

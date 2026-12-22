@@ -6,9 +6,9 @@ using MediatR;
 namespace BookingSystem.Application.Features.Statistics.Queries.GetBookingCountByHost;
 
 public class GetBookingCountByHostQueryHandler(IStatisticsRepository statisticsRepository)
-    : IRequestHandler<GetBookingCountByHostQuery, IEnumerable<HostBookingCountModel>>
+    : IRequestHandler<GetBookingCountByHostQuery, IReadOnlyCollection<HostBookingCountModel>>
 {
-    public async Task<IEnumerable<HostBookingCountModel>> Handle(
+    public async Task<IReadOnlyCollection<HostBookingCountModel>> Handle(
         GetBookingCountByHostQuery request,
         CancellationToken cancellationToken)
     {

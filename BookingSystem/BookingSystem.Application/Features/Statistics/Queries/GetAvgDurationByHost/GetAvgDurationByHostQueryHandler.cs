@@ -6,9 +6,9 @@ using MediatR;
 namespace BookingSystem.Application.Features.Statistics.Queries.GetAvgDurationByHost;
 
 public class GetAvgDurationByHostQueryHandler(IStatisticsRepository statisticsRepository)
-    : IRequestHandler<GetAvgDurationByHostQuery, IEnumerable<HostAvgDurationModel>>
+    : IRequestHandler<GetAvgDurationByHostQuery, IReadOnlyCollection<HostAvgDurationModel>>
 {
-    public async Task<IEnumerable<HostAvgDurationModel>> Handle(
+    public async Task<IReadOnlyCollection<HostAvgDurationModel>> Handle(
         GetAvgDurationByHostQuery request,
         CancellationToken cancellationToken)
     {

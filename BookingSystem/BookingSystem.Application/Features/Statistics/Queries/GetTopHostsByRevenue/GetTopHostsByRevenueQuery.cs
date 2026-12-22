@@ -5,4 +5,4 @@ using MediatR;
 
 namespace BookingSystem.Application.Features.Statistics.Queries.GetTopHostsByRevenue;
 
-public record GetTopHostsByRevenueQuery(decimal Threshold) : IRequest<IEnumerable<HostRevenueModel>>;
+public record GetTopHostsByRevenueQuery(decimal Threshold) : IRequest<IReadOnlyCollection<HostRevenueModel>>;

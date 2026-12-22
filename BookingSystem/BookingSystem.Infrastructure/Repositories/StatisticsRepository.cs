@@ -21,18 +21,18 @@ public class StatisticsRepository(IOptions<DatabaseOptions> options) : IStatisti
         return reader.ReadToEnd();
     }
 
-    public async Task<IEnumerable<HostAvgDurationModel>> GetAvgBookingDurationByHostAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyCollection<HostAvgDurationModel>> GetAvgBookingDurationByHostAsync(CancellationToken cancellationToken)
     {
         var sql = ReadSql("AvgBookingDurationByHost.sql");
         using var connection = new NpgsqlConnection(connectionString);
-        return await connection.QueryAsync<HostAvgDurationModel>(sql);
+        return (await connection.QueryAsync<HostAvgDurationModel>(sql)).ToList();
     }
 
-    public async Task<IEnumerable<HostBookingCountModel>> GetBookingCountByHostAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyCollection<HostBookingCountModel>> GetBookingCountByHostAsync(CancellationToken cancellationToken)
     {
         var sql = ReadSql("BookingCountByHost.sql");
         using var connection = new NpgsqlConnection(connectionString);
-        return await connection.QueryAsync<HostBookingCountModel>(sql);
+        return (await connection.QueryAsync<HostBookingCountModel>(sql)).ToList();
     }
 
     public async Task<PriceQuantilesModel> GetPriceQuantilesAsync(CancellationToken cancellationToken)
@@ -42,17 +42,17 @@ public class StatisticsRepository(IOptions<DatabaseOptions> options) : IStatisti
         return await connection.QuerySingleAsync<PriceQuantilesModel>(sql);
     }
 
-    public async Task<IEnumerable<HostRevenueModel>> GetRevenueByHostAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyCollection<HostRevenueModel>> GetRevenueByHostAsync(CancellationToken cancellationToken)
     {
         var sql = ReadSql("RevenueByHost.sql");
         using var connection = new NpgsqlConnection(connectionString);
-        return await connection.QueryAsync<HostRevenueModel>(sql);
+        return (await connection.QueryAsync<HostRevenueModel>(sql)).ToList();
     }
 
-    public async Task<IEnumerable<HostRevenueModel>> GetTopHostsByRevenueAsync(decimal threshold, CancellationToken cancellationToken)
+    public async Task<IReadOnlyCollection<HostRevenueModel>> GetTopHostsByRevenueAsync(decimal threshold, CancellationToken cancellationToken)
     {
         var sql = ReadSql("TopHostsByRevenue.sql");
         using var connection = new NpgsqlConnection(connectionString);
-        return await connection.QueryAsync<HostRevenueModel>(sql, new { Threshold = threshold });
+        return (await connection.QueryAsync<HostRevenueModel>(sql, new { Threshold = threshold })).ToList();
     }
 }

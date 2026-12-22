@@ -4,4 +4,4 @@ using MediatR;
 
 namespace BookingSystem.Application.Features.Statistics.Queries.GetAvgDurationByHost;
 
-public record GetAvgDurationByHostQuery : IRequest<IEnumerable<HostAvgDurationModel>>;
+public record GetAvgDurationByHostQuery : IRequest<IReadOnlyCollection<HostAvgDurationModel>>;
