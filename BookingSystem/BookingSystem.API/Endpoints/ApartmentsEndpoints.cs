@@ -3,7 +3,6 @@ using BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
 using BookingSystem.Application.Features.Apartments.Commands.UpsertApartment;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartmentById;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartments;
-using BookingSystem.Domain.Enums;
 using MediatR;
 
 namespace BookingSystem.API.Endpoints;

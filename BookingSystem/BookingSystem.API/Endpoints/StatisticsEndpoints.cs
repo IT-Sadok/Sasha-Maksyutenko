@@ -13,38 +13,24 @@ public static class StatisticsEndpoints
     {
         var group = app.MapGroup("api/statistics").RequireAuthorization();
 
-        group.MapGet("/revenue-by-host", async (IMediator mediator, CancellationToken cancellationToken) =>
-        {
-            var result = await mediator.Send(new GetRevenueByHostQuery(), cancellationToken);
-            return Results.Ok(result);
-        });
-
-        group.MapGet("/booking-count-by-host", async (IMediator mediator, CancellationToken cancellationToken) =>
-        {
-            var result = await mediator.Send(new GetBookingCountByHostQuery(), cancellationToken);
-            return Results.Ok(result);
-        });
-
-        group.MapGet("/price-quantiles", async (IMediator mediator, CancellationToken cancellationToken) =>
-        {
-            var result = await mediator.Send(new GetPriceQuantilesQuery(), cancellationToken);
-            return Results.Ok(result);
-        });
-
-        group.MapGet("/top-hosts-by-revenue", async (
-            decimal threshold,
+        group.MapGet("/", async (
+            string type,
             IMediator mediator,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken,
+            decimal? threshold = null) =>
         {
-            var result = await mediator.Send(
-                new GetTopHostsByRevenueQuery(threshold),
-                cancellationToken);
-            return Results.Ok(result);
-        });
+            object result = type switch
+            {
+                "revenue-by-host" => await mediator.Send(new GetRevenueByHostQuery(), cancellationToken),
+                "booking-count-by-host" => await mediator.Send(new GetBookingCountByHostQuery(), cancellationToken),
+                "price-quantiles" => await mediator.Send(new GetPriceQuantilesQuery(), cancellationToken),
+                "top-hosts-by-revenue" => threshold.HasValue
+                    ? await mediator.Send(new GetTopHostsByRevenueQuery(threshold.Value), cancellationToken)
+                    : throw new ArgumentException("threshold is required for top-hosts-by-revenue"),
+                "avg-duration-by-host" => await mediator.Send(new GetAvgDurationByHostQuery(), cancellationToken),
+                _ => throw new ArgumentException($"Unknown statistics type: {type}")
+            };
 
-        group.MapGet("/avg-duration-by-host", async (IMediator mediator, CancellationToken cancellationToken) =>
-        {
-            var result = await mediator.Send(new GetAvgDurationByHostQuery(), cancellationToken);
             return Results.Ok(result);
         });
 
