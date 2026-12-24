@@ -1,8 +1,8 @@
 ﻿using BookingSystem.Application.Models;
 using BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
-using BookingSystem.Application.Features.Apartments.Commands.UpsertApartment;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartmentById;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartments;
+using BookingSystem.Application.Mapping;
 using MediatR;
 
 namespace BookingSystem.API.Endpoints;
@@ -28,13 +28,7 @@ public static class ApartmentsEndpoints
             CancellationToken cancellationToken) =>
         {
             var result = await mediator.Send(
-                new UpsertApartmentCommand(
-                    id,
-                    apartmentModel.Name,
-                    apartmentModel.Price,
-                    apartmentModel.NumberOfRooms,
-                    apartmentModel.Status,
-                    apartmentModel.Metadata),
+                apartmentModel.ToUpsertCommand(id),
                 cancellationToken);
 
             return Results.Ok(result);
