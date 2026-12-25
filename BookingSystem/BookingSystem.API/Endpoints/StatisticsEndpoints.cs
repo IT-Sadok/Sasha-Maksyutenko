@@ -11,21 +11,21 @@ public static class StatisticsEndpoints
 {
     public static IEndpointRouteBuilder MapStatisticsEndpoints(this IEndpointRouteBuilder app)
     {
-        var hosts = app.MapGroup("api/hosts/statistics").RequireAuthorization();
+        var statistics = app.MapGroup("api/statistics").RequireAuthorization();
 
-        hosts.MapGet("/revenue", async (IMediator mediator, CancellationToken cancellationToken) =>
+        statistics.MapGet("/hosts/revenue", async (IMediator mediator, CancellationToken cancellationToken) =>
         {
             var result = await mediator.Send(new GetRevenueByHostQuery(), cancellationToken);
             return Results.Ok(result);
         });
 
-        hosts.MapGet("/booking-count", async (IMediator mediator, CancellationToken cancellationToken) =>
+        statistics.MapGet("/hosts/booking-count", async (IMediator mediator, CancellationToken cancellationToken) =>
         {
             var result = await mediator.Send(new GetBookingCountByHostQuery(), cancellationToken);
             return Results.Ok(result);
         });
 
-        hosts.MapGet("/top-by-revenue", async (
+        statistics.MapGet("/hosts/top-by-revenue", async (
             decimal threshold,
             IMediator mediator,
             CancellationToken cancellationToken) =>
@@ -34,15 +34,13 @@ public static class StatisticsEndpoints
             return Results.Ok(result);
         });
 
-        hosts.MapGet("/avg-duration", async (IMediator mediator, CancellationToken cancellationToken) =>
+        statistics.MapGet("/hosts/average-booking-duration", async (IMediator mediator, CancellationToken cancellationToken) =>
         {
             var result = await mediator.Send(new GetAvgDurationByHostQuery(), cancellationToken);
             return Results.Ok(result);
         });
 
-        var apartments = app.MapGroup("api/apartments/statistics").RequireAuthorization();
-
-        apartments.MapGet("/price-quantiles", async (IMediator mediator, CancellationToken cancellationToken) =>
+        statistics.MapGet("/apartments/price-quantiles", async (IMediator mediator, CancellationToken cancellationToken) =>
         {
             var result = await mediator.Send(new GetPriceQuantilesQuery(), cancellationToken);
             return Results.Ok(result);
