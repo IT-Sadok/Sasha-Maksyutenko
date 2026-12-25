@@ -2,7 +2,7 @@
 using BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartmentById;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartments;
-using BookingSystem.Domain.Enums;
+using BookingSystem.Application.Mapping;
 using MediatR;
 
 namespace BookingSystem.API.Endpoints;
@@ -18,6 +18,19 @@ public static class ApartmentsEndpoints
             var result = await mediator.Send(
                 new CreateApartmentCommand(apartmentModel.Name, apartmentModel.Price, apartmentModel.NumberOfRooms, apartmentModel.Status),
                 cancellationToken);
+            return Results.Ok(result);
+        }).RequireAuthorization();
+
+        group.MapPut("/{id:guid}", async (
+            Guid id,
+            ApartmentModel apartmentModel,
+            IMediator mediator,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await mediator.Send(
+                apartmentModel.ToUpsertCommand(id),
+                cancellationToken);
+
             return Results.Ok(result);
         }).RequireAuthorization();
 

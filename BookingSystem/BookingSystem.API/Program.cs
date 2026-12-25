@@ -10,8 +10,6 @@ using BookingSystem.Application.Validators;
 using BookingSystem.Domain.Entities;
 using BookingSystem.Infrastructure.Data;
 using BookingSystem.Infrastructure.Extensions;
-using BookingSystem.Infrastructure.Repositories;
-using BookingSystem.Infrastructure.Services;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -23,8 +21,8 @@ builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>();
-builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddJwtAuthentication(builder.Configuration);
+builder.Services.AddAuthorization();
 builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -43,9 +41,6 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterValidator>();
-builder.Services.AddScoped<IApartmentRepository, ApartmentRepository>();
-builder.Services.AddScoped<IBookingRepository, BookingRepository>();
-builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserContextService, UserContextService>();
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -63,8 +58,9 @@ app.UseMiddleware<ImportStatusMiddleware>();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapAuthEndpoints(); 
-app.MapApartmentsEndpoints(); 
+app.MapAuthEndpoints();
+app.MapApartmentsEndpoints();
 app.MapBookingsEndpoints();
+app.MapStatisticsEndpoints();
 await app.SeedRolesAsync();
 app.Run();
