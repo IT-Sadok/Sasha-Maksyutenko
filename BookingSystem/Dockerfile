@@ -5,6 +5,7 @@ COPY BookingSystem.Domain/BookingSystem.Domain.csproj BookingSystem.Domain/
 COPY BookingSystem.Application/BookingSystem.Application.csproj BookingSystem.Application/
 COPY BookingSystem.Infrastructure/BookingSystem.Infrastructure.csproj BookingSystem.Infrastructure/
 COPY BookingSystem.API/BookingSystem.API.csproj BookingSystem.API/
+COPY BookingSystem.Tests/BookingSystem.Tests.csproj BookingSystem.Tests/
 COPY BookingSystem.slnx .
 RUN dotnet restore BookingSystem.slnx
 
