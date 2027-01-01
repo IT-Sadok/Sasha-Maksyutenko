@@ -7,6 +7,11 @@ namespace BookingSystem.Infrastructure.Services;
 
 public class UserService(UserManager<ApplicationUser> userManager) : IUserService
 {
+    public Task<ApplicationUser?> FindByIdAsync(string userId, CancellationToken cancellationToken)
+    {
+        return userManager.FindByIdAsync(userId);
+    }
+
     public Task<IdentityResult> AddToRoleAsync(ApplicationUser user, string role, CancellationToken cancellationToken)
     {
         return userManager.AddToRoleAsync(user, role);
@@ -20,6 +25,16 @@ public class UserService(UserManager<ApplicationUser> userManager) : IUserServic
     public Task<IdentityResult> CreateAsync(ApplicationUser user, string password, CancellationToken cancellationToken)
     {
         return userManager.CreateAsync(user, password);
+    }
+
+    public Task<IdentityResult> DeleteAsync(ApplicationUser user, CancellationToken cancellationToken)
+    {
+        return userManager.DeleteAsync(user);
+    }
+
+    public Task<IdentityResult> UpdateAsync(ApplicationUser user, CancellationToken cancellationToken)
+    {
+        return userManager.UpdateAsync(user);
     }
 
     public Task<ApplicationUser?> FindByEmailAsync(string email, CancellationToken cancellationToken)

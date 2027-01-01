@@ -29,6 +29,14 @@ public class ApartmentRepository(AppDbContext context) : IApartmentRepository
         return apartment;
     }
 
+    public async Task DeleteAsync(
+        Apartment apartment,
+        CancellationToken cancellationToken = default)
+    {
+        context.Apartments.Remove(apartment);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<PagedResult<Apartment>> GetAllAsync(
         DateTime? startDate = null,
         DateTime? endDate = null,
@@ -58,6 +66,18 @@ public class ApartmentRepository(AppDbContext context) : IApartmentRepository
     public async Task<Apartment?> GetApartmentByIdAsync(Guid apartmentId, CancellationToken cancellationToken = default)
     {
         return await context.Apartments.FindAsync([apartmentId], cancellationToken);
+    }
+
+    public async Task<bool> HasApartmentsWithActiveBookingsAsync(
+        string hostId,
+        CancellationToken cancellationToken = default)
+    {
+        return await context.Apartments.AnyAsync(
+            apartment => apartment.HostId == hostId &&
+                context.Bookings.Any(booking =>
+                    booking.ApartmentId == apartment.Id &&
+                    booking.EndDate > DateTime.UtcNow),
+            cancellationToken);
     }
 
 }

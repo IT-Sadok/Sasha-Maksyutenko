@@ -1,5 +1,6 @@
 ﻿using BookingSystem.Application.Models;
 using BookingSystem.Application.Features.Apartments.Commands.CreateApartment;
+using BookingSystem.Application.Features.Apartments.Commands.DeleteApartment;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartmentById;
 using BookingSystem.Application.Features.Apartments.Queries.GetApartments;
 using BookingSystem.Application.Mapping;
@@ -32,6 +33,15 @@ public static class ApartmentsEndpoints
                 cancellationToken);
 
             return Results.Ok(result);
+        }).RequireAuthorization();
+
+        group.MapDelete("/{id:guid}", async (
+            Guid id,
+            IMediator mediator,
+            CancellationToken cancellationToken) =>
+        {
+            await mediator.Send(new DeleteApartmentCommand(id), cancellationToken);
+            return Results.NoContent();
         }).RequireAuthorization();
 
         group.MapGet("/", async (IMediator mediator, CancellationToken cancellationToken, DateTime? start = null, DateTime? end = null, int page = 1, int pageSize = 10) =>
