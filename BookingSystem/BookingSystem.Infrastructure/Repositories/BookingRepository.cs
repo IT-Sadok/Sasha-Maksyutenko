@@ -16,6 +16,32 @@ public class BookingRepository(AppDbContext context) : IBookingRepository
         return booking;
     }
 
+    public async Task<Booking?> GetBookingByIdAsync(
+        Guid bookingId,
+        CancellationToken cancellationToken = default)
+    {
+        return await context.Bookings
+            .Include(b => b.Apartment)
+            .SingleOrDefaultAsync(b => b.Id == bookingId, cancellationToken);
+    }
+
+    public async Task<Booking> UpdateBookingAsync(
+        Booking booking,
+        CancellationToken cancellationToken = default)
+    {
+        context.Bookings.Update(booking);
+        await context.SaveChangesAsync(cancellationToken);
+        return booking;
+    }
+
+    public async Task DeleteBookingAsync(
+        Booking booking,
+        CancellationToken cancellationToken = default)
+    {
+        context.Bookings.Remove(booking);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<PagedResult<Booking>> GetBookingsByUserIdAsync(
         string userId,
         int page = 1,
@@ -34,8 +60,25 @@ public class BookingRepository(AppDbContext context) : IBookingRepository
         return new PagedResult<Booking>(items, totalCount, page, pageSize);
     }
 
-    public async Task<bool> IsBookingAvailableAsync(Guid apartmentId, DateTime startDate, DateTime endDate, CancellationToken cancellationToken = default)
+    public async Task<bool> IsBookingAvailableAsync(
+        Guid apartmentId,
+        DateTime startDate,
+        DateTime endDate,
+        CancellationToken cancellationToken = default,
+        Guid? excludedBookingId = null)
     {
-        return !await context.Bookings.AnyAsync(b => b.ApartmentId == apartmentId && b.StartDate < endDate && b.EndDate > startDate, cancellationToken);
+        return !await context.Bookings.AnyAsync(
+            b => b.ApartmentId == apartmentId &&
+                 (!excludedBookingId.HasValue || b.Id != excludedBookingId.Value) &&
+                 b.StartDate < endDate &&
+                 b.EndDate > startDate,
+            cancellationToken);
+    }
+
+    public async Task<bool> HasActiveBookingsAsync(Guid apartmentId, CancellationToken cancellationToken = default)
+    {
+        return await context.Bookings.AnyAsync(
+            b => b.ApartmentId == apartmentId && b.EndDate > DateTime.UtcNow,
+            cancellationToken);
     }
 }

@@ -29,6 +29,14 @@ public class ApartmentRepository(AppDbContext context) : IApartmentRepository
         return apartment;
     }
 
+    public async Task DeleteAsync(
+        Apartment apartment,
+        CancellationToken cancellationToken = default)
+    {
+        context.Apartments.Remove(apartment);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<PagedResult<Apartment>> GetAllAsync(
         DateTime? startDate = null,
         DateTime? endDate = null,
