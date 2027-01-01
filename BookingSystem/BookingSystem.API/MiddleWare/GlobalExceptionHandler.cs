@@ -10,9 +10,7 @@ public class GlobalExceptionHandler : IExceptionHandler
     {
         var (statusCode, response) = exception switch
         {
-            UnauthorizedException ex => (StatusCodes.Status401Unauthorized, new { error = ex.Message }),
-            NotFoundException ex => (StatusCodes.Status404NotFound, new { error = ex.Message }),
-            ConflictException ex => (StatusCodes.Status409Conflict, new { error = ex.Message }),
+            AppException ex => (ex.StatusCode, new { error = ex.Message }),
             ArgumentException ex => (StatusCodes.Status400BadRequest, new { error = ex.Message }),
             _ => (StatusCodes.Status500InternalServerError, new { error = exception.Message })
         };

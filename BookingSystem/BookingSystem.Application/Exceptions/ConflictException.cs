@@ -1,3 +1,4 @@
 namespace BookingSystem.Application.Exceptions;
 
-public class ConflictException(string message) : Exception(message);
+public class ConflictException(string message)
+    : AppException(message, 409);
