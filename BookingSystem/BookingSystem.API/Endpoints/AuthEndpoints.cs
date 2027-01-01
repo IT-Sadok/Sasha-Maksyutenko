@@ -1,6 +1,7 @@
 ﻿using BookingSystem.Application.Models;
 using BookingSystem.Application.Features.Auth.Commands.Login;
 using BookingSystem.Application.Features.Auth.Commands.Register;
+using BookingSystem.Application.Features.Auth.Commands.DeleteAccount;
 using MediatR;
 using BookingSystem.API.Filters;
 
@@ -35,6 +36,14 @@ public static class AuthEndpoints
 
             return Results.Ok(result.Value);
         }).AddEndpointFilter<ValidationFilter<LoginRequest>>();
+
+        group.MapDelete("account", async (
+            IMediator mediator,
+            CancellationToken cancellationToken) =>
+        {
+            await mediator.Send(new DeleteAccountCommand(), cancellationToken);
+            return Results.NoContent();
+        }).RequireAuthorization();
 
         return app;
     }

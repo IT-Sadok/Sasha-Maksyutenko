@@ -22,4 +22,5 @@ public interface IBookingRepository
         CancellationToken cancellationToken = default,
         Guid? excludedBookingId = null);
     Task<bool> HasActiveBookingsAsync(Guid apartmentId, CancellationToken cancellationToken = default);
+    Task<bool> HasActiveBookingsByUserAsync(string userId, CancellationToken cancellationToken = default);
 }

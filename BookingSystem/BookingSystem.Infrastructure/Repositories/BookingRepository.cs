@@ -81,4 +81,13 @@ public class BookingRepository(AppDbContext context) : IBookingRepository
             b => b.ApartmentId == apartmentId && b.EndDate > DateTime.UtcNow,
             cancellationToken);
     }
+
+    public async Task<bool> HasActiveBookingsByUserAsync(
+        string userId,
+        CancellationToken cancellationToken = default)
+    {
+        return await context.Bookings.AnyAsync(
+            b => b.UserId == userId && b.EndDate > DateTime.UtcNow,
+            cancellationToken);
+    }
 }

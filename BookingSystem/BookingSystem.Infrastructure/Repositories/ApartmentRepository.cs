@@ -68,4 +68,16 @@ public class ApartmentRepository(AppDbContext context) : IApartmentRepository
         return await context.Apartments.FindAsync([apartmentId], cancellationToken);
     }
 
+    public async Task<bool> HasApartmentsWithActiveBookingsAsync(
+        string hostId,
+        CancellationToken cancellationToken = default)
+    {
+        return await context.Apartments.AnyAsync(
+            apartment => apartment.HostId == hostId &&
+                context.Bookings.Any(booking =>
+                    booking.ApartmentId == apartment.Id &&
+                    booking.EndDate > DateTime.UtcNow),
+            cancellationToken);
+    }
+
 }

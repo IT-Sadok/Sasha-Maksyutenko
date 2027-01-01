@@ -15,4 +15,5 @@ public interface IApartmentRepository
     Task<Apartment> AddApartmentAsync(Apartment apartment, CancellationToken cancellationToken = default);
     Task<Apartment> UpdateApartmentAsync(Apartment apartment, CancellationToken cancellationToken = default);
     Task DeleteAsync(Apartment apartment, CancellationToken cancellationToken = default);
+    Task<bool> HasApartmentsWithActiveBookingsAsync(string hostId, CancellationToken cancellationToken = default);
 }
