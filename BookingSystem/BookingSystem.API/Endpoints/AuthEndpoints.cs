@@ -2,6 +2,7 @@
 using BookingSystem.Application.Features.Auth.Commands.Login;
 using BookingSystem.Application.Features.Auth.Commands.Register;
 using BookingSystem.Application.Features.Auth.Commands.DeleteAccount;
+using BookingSystem.Application.Features.Auth.Commands.UpdateAccount;
 using MediatR;
 using BookingSystem.API.Filters;
 
@@ -43,6 +44,20 @@ public static class AuthEndpoints
         {
             await mediator.Send(new DeleteAccountCommand(), cancellationToken);
             return Results.NoContent();
+        }).RequireAuthorization();
+
+        group.MapPut("account", async (
+            UpdateAccountRequest updateRequest,
+            IMediator mediator,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await mediator.Send(
+                new UpdateAccountCommand(updateRequest.Name, updateRequest.Email),
+                cancellationToken);
+
+            return result.IsSuccess
+                ? Results.NoContent()
+                : Results.BadRequest(new { error = result.Error });
         }).RequireAuthorization();
 
         return app;

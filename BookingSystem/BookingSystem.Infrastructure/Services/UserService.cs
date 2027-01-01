@@ -32,6 +32,11 @@ public class UserService(UserManager<ApplicationUser> userManager) : IUserServic
         return userManager.DeleteAsync(user);
     }
 
+    public Task<IdentityResult> UpdateAsync(ApplicationUser user, CancellationToken cancellationToken)
+    {
+        return userManager.UpdateAsync(user);
+    }
+
     public Task<ApplicationUser?> FindByEmailAsync(string email, CancellationToken cancellationToken)
     {
         return userManager.FindByEmailAsync(email);
